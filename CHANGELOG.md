@@ -9,6 +9,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as defined in
 ## [Unreleased]
 
 ### Added
+- External-contributor CI pipelines and guardrails:
+  - PR `packages` (build + pack + offline `pnpm smoke:published --local --skip-registry`), `showcase`
+    (`pnpm build:showcase`), and `compat` (Node 20 Linux + Node 24 Windows `pnpm test`) jobs plus
+    PR concurrency cancellation in `.github/workflows/ci.yml`.
+  - `.github/workflows/security.yml` running `actions/dependency-review-action@v5` on PRs and
+    CodeQL (`javascript-typescript`) on push, PRs, and weekly schedule.
+  - Skill prompt-hygiene lint rules (`prompt-hygiene/hidden-unicode` and
+    `prompt-hygiene/remote-shell-exec`) in `packages/shared/src/lint.ts`.
+  - `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, and `.github/ISSUE_TEMPLATE/` forms.
 - `CHANGELOG.md` and explicit SemVer/stability contract covering skill names, CLI commands/flags,
   MCP tool/resource/prompt contracts, and `preview` skill policy (`CONTRIBUTING.md`, `README.md`).
 - Preview stability metadata (`metadata.stability: "preview"`) and upstream-tracking notes on

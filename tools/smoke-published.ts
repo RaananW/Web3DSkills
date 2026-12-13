@@ -19,11 +19,13 @@ const { values } = parseArgs({
     options: {
         version: { type: "string", default: config.version },
         local: { type: "boolean", default: false },
+        "skip-registry": { type: "boolean", default: false },
     },
 });
 
 const version = values.version!;
 const useLocal = values.local!;
+const skipRegistry = values["skip-registry"]!;
 const cliPkg = `${config.packages.cli}@${version}`;
 const mcpPkg = `${config.packages.mcp}@${version}`;
 const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
@@ -285,19 +287,21 @@ async function main(): Promise<void> {
             await client.close();
         }
 
-        console.log("\n=== 3. Checking Official MCP Registry listing ===");
-        const serverJson = JSON.parse(readFileSync(join(repoRoot, "server.json"), "utf8")) as { name: string };
-        const regRes = await fetch(`https://registry.modelcontextprotocol.io/v0.1/servers?search=${encodeURIComponent(serverJson.name)}`, {
-            signal: AbortSignal.timeout(15_000),
-        });
-        assert(regRes.ok, `MCP Registry returned HTTP ${regRes.status}`);
-        const regData = (await regRes.json()) as { servers?: Array<{ server?: { name?: string; version?: string } }> };
-        const matching = (regData.servers ?? []).filter((s) => s.server?.name === serverJson.name);
-        assert(matching.length > 0, `MCP Registry does not list ${serverJson.name}`);
-        const versions = matching.map((m) => m.server?.version).filter(Boolean);
-        console.log(`  ok  Official MCP Registry lists ${serverJson.name} (versions: ${versions.join(", ")})`);
+        if (!skipRegistry) {
+            console.log("\n=== 3. Checking Official MCP Registry listing ===");
+            const serverJson = JSON.parse(readFileSync(join(repoRoot, "server.json"), "utf8")) as { name: string };
+            const regRes = await fetch(`https://registry.modelcontextprotocol.io/v0.1/servers?search=${encodeURIComponent(serverJson.name)}`, {
+                signal: AbortSignal.timeout(15_000),
+            });
+            assert(regRes.ok, `MCP Registry returned HTTP ${regRes.status}`);
+            const regData = (await regRes.json()) as { servers?: Array<{ server?: { name?: string; version?: string } }> };
+            const matching = (regData.servers ?? []).filter((s) => s.server?.name === serverJson.name);
+            assert(matching.length > 0, `MCP Registry does not list ${serverJson.name}`);
+            const versions = matching.map((m) => m.server?.version).filter(Boolean);
+            console.log(`  ok  Official MCP Registry lists ${serverJson.name} (versions: ${versions.join(", ")})`);
+        }
 
-        console.log("\nAll published package smoke checks passed.");
+        console.log("\nAll package smoke checks passed.");
     } finally {
         rmSync(work, { recursive: true, force: true });
     }

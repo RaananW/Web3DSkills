@@ -1,0 +1,27 @@
+name: Skill proposal
+description: Request a new Web3D skill or expand an existing one.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Target engine
+      options:
+        - Babylon Lite (@babylonjs/lite)
+        - Babylon.js (@babylonjs/core)
+        - Both / engine-agnostic (web-3d-*)
+        - Underglass (@underglass/*)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What task or failure mode should this skill cover?
+      description: Share concrete prompts where an agent currently struggles or invents APIs.
+    validations:
+      required: true
+  - type: textarea
+    id: apis
+    attributes:
+      label: Relevant APIs or references
+      description: List key exports, modules, or links to upstream docs/issues.

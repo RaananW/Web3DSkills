@@ -1,0 +1,7 @@
+# Require maintainer review across the repository, especially workflows, packages, and release config.
+* @RaananW
+/.github/ @RaananW
+/packages/ @RaananW
+/tools/ @RaananW
+/config/ @RaananW
+/server.json @RaananW

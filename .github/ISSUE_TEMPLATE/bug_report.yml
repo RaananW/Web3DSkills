@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a wrong API in a skill, a CLI installer issue, or an MCP server bug.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Skill content / wrong engine API
+        - CLI (web3d-skills)
+        - MCP server (web3d-skills-mcp)
+        - Showcase / examples
+        - Tooling / CI
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: Skill or command
+      placeholder: e.g. lite-wgsl-shaders or web3d-skills install --target copilot
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the incorrect guidance, error message, or unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction / environment
+      description: Package versions (`web3d-skills`, `@babylonjs/lite`, `@babylonjs/core`, Node, OS) and steps to reproduce.

@@ -25,7 +25,32 @@ export interface LintOptions {
 const NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CODE_FILE_EXTS = new Set([".ts", ".js", ".mjs", ".html"]);
+const TEXT_FILE_EXTS = new Set([".md", ".ts", ".tsx", ".js", ".mjs", ".html", ".css", ".json", ".wgsl", ".txt"]);
 const KNOWN_FLAGS = new Set(["no-check", "foreign"]);
+// Trojan Source bidi overrides/isolates, zero-width/invisible chars, and Unicode Tags block (prompt smuggling).
+const HIDDEN_UNICODE_RE = /[\u061C\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/u;
+const REMOTE_SHELL_EXEC_RE =
+    /\b(?:curl|wget)\b[^|\n]*\|\s*(?:sudo\s+)?(?:ba|z|da|a)?sh\b|\b(?:iwr|Invoke-WebRequest)\b[^|\n]*\|\s*(?:iex|Invoke-Expression)\b/i;
+
+function scanPromptHygiene(
+    text: string,
+    file: string,
+    add: (severity: Severity, rule: string, message: string, line?: number, at?: string) => void,
+): void {
+    const lines = text.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]!;
+        const hidden = HIDDEN_UNICODE_RE.exec(line);
+        if (hidden) {
+            const cp = hidden[0]!.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
+            add("error", "prompt-hygiene/hidden-unicode", `Hidden or bidirectional control character U+${cp} is not allowed in skill files.`, i + 1, file);
+        }
+        const shellExec = REMOTE_SHELL_EXEC_RE.exec(line);
+        if (shellExec) {
+            add("error", "prompt-hygiene/remote-shell-exec", `Piping remote downloads into a shell is not allowed in skills (found \`${shellExec[0].trim()}\`).`, i + 1, file);
+        }
+    }
+}
 
 /** Rough token estimate (about 4 characters per token for English and code). */
 export function estimateTokens(text: string): number {
@@ -39,6 +64,7 @@ export function lintSkill(skill: Skill, options: LintOptions = {}): Issue[] {
         issues.push({ severity, rule, file: at, line, message });
     };
     const fm = skill.frontmatter;
+    scanPromptHygiene(skill.raw, file, add);
 
     const name = fm.name;
     if (typeof name !== "string" || name.length === 0 || name.length > 64 || !NAME_RE.test(name)) {
@@ -132,6 +158,12 @@ export function lintSkill(skill: Skill, options: LintOptions = {}): Issue[] {
         } else if (!existsSync(resolved)) {
             add("error", "link-missing", `Link target "${target}" does not exist.`, line);
         }
+    }
+
+    for (const relPath of listSkillFiles(skill)) {
+        if (relPath === "SKILL.md" || !TEXT_FILE_EXTS.has(extname(relPath))) continue;
+        const full = join(skill.dir, relPath);
+        scanPromptHygiene(readFileSync(full, "utf8"), full, add);
     }
 
     if (engine) {
