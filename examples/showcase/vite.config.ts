@@ -20,6 +20,8 @@ export default defineConfig({
                 physicsForge: resolve(import.meta.dirname, "physics-forge/index.html"),
                 indirectSwarm: resolve(import.meta.dirname, "indirect-swarm/index.html"),
                 heroHeader: resolve(import.meta.dirname, "hero-header/index.html"),
+                hicTransitions: resolve(import.meta.dirname, "hic-transitions/index.html"),
+                csgSculptor: resolve(import.meta.dirname, "csg-sculptor/index.html"),
             },
         },
     },

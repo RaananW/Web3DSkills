@@ -282,6 +282,10 @@ button.pill:hover {
     background: #c084fc;
 }
 
+.model-pill.sonnet .dot {
+    background: #fb7185;
+}
+
 .mcp-chip {
     background: rgba(52, 211, 153, 0.14);
     border-color: rgba(52, 211, 153, 0.38);

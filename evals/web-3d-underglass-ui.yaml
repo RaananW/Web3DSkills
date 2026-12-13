@@ -24,3 +24,8 @@ cases:
     expect:
       engine: lite
       uses: [hasNativeSupport, install, uninstall]
+  - id: hic-staggered-transitions-and-effects
+    prompt: Build an HTML-in-Canvas card deck with staggered GPU 3D-tilt transitions, animated enter/exit presence on React cards, and a brief dissolve or ripple shader effect during transitions, with automatic plain-DOM fallback.
+    expect:
+      engine: lite
+      uses: [createCanvasHosts, mountCanvasApp, Surface, Presence, useGPUHost]

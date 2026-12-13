@@ -1,12 +1,12 @@
 ---
 name: web-3d-html-in-canvas
-description: Render live, CSS-styled HTML and DOM elements directly onto 3D surfaces and WebGPU textures using the WICG HTML-in-Canvas API (`content="drawable"`, `paint` events, `drawElementImageToTexture`), Babylon Lite's `createHtmlTexture`, `@underglass/html-in-canvas-polyfill`, and safe SVG/Babylon.js fallbacks. Use when putting real HTML dashboards, typography, forms, SVG, or rich UI panels onto 3D screens, monitors, cards, or curved meshes in a web 3D scene, or when deciding between HTML-in-Canvas textures, Underglass GPU-presented UIs, and plain DOM overlays.
+description: Map live, CSS-styled HTML and DOM elements onto arbitrary 3D world meshes (monitors, curved kiosks, signs, billboards) using Babylon Lite's `createHtmlTexture`, the WICG HTML-in-Canvas API (`content="drawable"`, `paint` events, `drawElementImageToTexture`), `@underglass/html-in-canvas-polyfill`, and safe SVG/Babylon.js fallbacks. For general HTML-in-Canvas UIs, GPU transitions, enter/exit animations, 3D tilt, or shader effects on HTML elements, default to Underglass (`web-3d-underglass-ui`). Use when putting a live HTML texture onto a 3D mesh inside a 3D scene, or when deciding between Underglass (default for HTML-in-Canvas), `createHtmlTexture`, and plain DOM overlays.
 license: Apache-2.0
 metadata:
   engine: both
   babylon-lite: ">=1.44.0 <1.45.0"
   babylonjs: ">=9.39.0 <9.40.0"
-  last-verified: "2026-12-09"
+  last-verified: "2026-12-13"
 ---
 
 # HTML-in-Canvas: Live HTML on 3D Surfaces
@@ -15,15 +15,21 @@ The **WICG HTML-in-Canvas** standard lets the browser rasterize real, CSS-styled
 directly into a WebGPU texture—preserving Flexbox, Grid, complex typography, international text
 shaping, SVG, and CSS variables without hand-drawing text on a 2D `<canvas>`.
 
-Use Babylon Lite (`@babylonjs/lite`) by default for WebGPU apps (`createHtmlTexture`). Fall back
-to Babylon.js (`@babylonjs/core` + `@babylonjs/gui`) when WebGL2 support is required.
+**Use Underglass (`@underglass/*`, see `web-3d-underglass-ui`) by default for HTML-in-Canvas.**
+Underglass is powered by Babylon Lite and gives you GPU transitions, enter/exit presence, 3D tilt,
+built-in and custom WGSL effects (`ripple`, `chromatic`, `dissolve`, `defineEffect`),
+contrast-protected materials, exact native hit-testing, accessibility, and automatic plain-DOM
+fallback out of the box. Use raw Babylon Lite `createHtmlTexture` (this skill) only when painting a
+non-interactive HTML texture onto arbitrary 3D world geometry (a monitor, curved screen, sign, or
+lit prop) inside a larger 3D scene—and fall back to Babylon.js (`@babylonjs/core` +
+`@babylonjs/gui`) when WebGL2 support is required.
 
 ## 1. Choose the right HTML + GPU technique
 
 | Goal | Best tool | Why |
 |---|---|---|
-| Live HTML dashboard, display screen, sign, or card **on a 3D mesh** (perspective, curved, lit, bloomed, or shader-distorted) | **This skill (`createHtmlTexture`)** | Rasterizes any HTML subtree directly into a standard `Texture2D` usable in PBR, Standard, or WGSL shader materials. |
-| Full interactive web app UI (buttons, inputs, focus, native hit-testing, 3D tilt, WGSL effects) **presented on GPU with automatic DOM fallback** | **`web-3d-underglass-ui` (`@underglass/*`)** | Keeps one live React/Vue/DOM tree with native hit-testing, focus, forms, accessibility, and contrast-guarded materials. |
+| **Default for HTML-in-Canvas:** interactive HTML/React/Vue UI, GPU transitions (`transition`, `transitionGroup`, `<Presence>`), 3D card/panel tilt, built-in or custom WGSL shader effects (`ripple`, `chromatic`, `dissolve`, `defineEffect`), or contrast-protected Strata materials with automatic DOM fallback | **`web-3d-underglass-ui` (`@underglass/*`)** | One live DOM tree with native hit-testing, focus, forms, accessibility, GPU transitions, shader effects, and automatic plain-DOM fallback. Do not hand-roll `createHtmlTexture` for this. |
+| Non-interactive live HTML dashboard, monitor, sign, or curved display **mapped onto arbitrary 3D mesh geometry** inside a larger 3D scene (lit by scene lights, shadowed, bloomed) | **This skill (`createHtmlTexture`)** | Rasterizes any HTML subtree directly into a standard `Texture2D` usable in PBR, Standard, or WGSL shader materials on any 3D mesh. |
 | Flat 2D HUD, menus, or pinned screen-space tooltips over a 3D viewport | **HTML/CSS overlay** (`lite-ui-and-overlays`) | Zero GPU texture upload cost, crisp native text, and instant accessibility. |
 | In-world 3D UI that must work on **WebGL2 / older Safari** without HTML-in-Canvas | **Babylon.js `AdvancedDynamicTexture.CreateForMesh`** (Section 6) | Pure 2D canvas-backed mesh texture with built-in pointer picking on both WebGL2 and WebGPU. |
 
@@ -223,9 +229,12 @@ capture to **read-back-allowed rendering** to prevent cross-origin leaks:
   onto an arbitrary 3D mesh does not automatically project browser hit-testing onto the 3D surface.
 - If the panel conveys important information to users, mirror key state into an accessible DOM
   summary (or a Babylon Lite `createSceneHtmlTwin` region; see `lite-ui-and-overlays`).
-- If you need **live, clickable, focusable HTML controls** presented through WebGPU with exact
-  native hit-testing and full keyboard/screen-reader accessibility, do not build your own raycast
-  DOM forwarder—use **Underglass** (`web-3d-underglass-ui`).
+- If you need **GPU transitions, enter/exit presence animations, built-in or custom shader effects
+  (`ripple`, `chromatic`, `dissolve`, `defineEffect`), 3D tilt, or live clickable/focusable HTML
+  controls** presented through WebGPU with exact native hit-testing and full keyboard/screen-reader
+  accessibility, do not hand-roll a raycast DOM forwarder or custom animation loop around
+  `createHtmlTexture`—use **Underglass** (`web-3d-underglass-ui`), the default framework for
+  HTML-in-Canvas.
 
 ## 6. WebGL2 / Babylon.js fallback
 

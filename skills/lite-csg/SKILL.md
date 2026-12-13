@@ -99,7 +99,10 @@ Add the returned meshes with `addToScene`. They aren't added for you, and neithe
   need the fix.
 - An empty CSG2 result, for example the intersection of solids that don't touch, makes
   `createMeshFromCsg2` throw `#639` ("Manifold has 0 vertices"); `createMeshesFromCsg2` returns an
-  empty array.
+  empty array. By contrast, BSP `createMeshFromCsg` returns a zero-vertex mesh without throwing,
+  and drawing it logs a WebGPU `"index count of 0"` warning—check
+  `(getMeshGeometry(mesh)?.positions.length ?? 0) === 0` and call `disposeMeshGpu(mesh)` instead
+  of adding an empty BSP result to the scene.
 
 ## Prepare and clean up inputs
 
@@ -119,8 +122,10 @@ Add the returned meshes with `addToScene`. They aren't added for you, and neithe
 - Reuse a solid for several operations instead of recreating it from the mesh.
 - Keep sphere and cylinder segment counts modest: both implementations scale with triangle count,
   and the BSP CSG scales much worse.
-- For an interactive edit, replace the previous result with `removeFromScene` and `disposeMeshGpu`
-  before adding the new one.
+- For an interactive edit, remove the previous result with `removeFromScene(scene, prev)` before
+  adding the new mesh (`removeFromScene` automatically disposes a mesh's GPU resources when removed
+  from its last scene; do not add a removed mesh back). If the replaced mesh casts shadows, call
+  `setShadowTaskCasterMeshes` again with the updated caster list.
 
 ## Don't
 

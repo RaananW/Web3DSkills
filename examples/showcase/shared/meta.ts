@@ -4,6 +4,8 @@ export interface ExampleMeta {
         | "compute"
         | "html-in-canvas"
         | "underglass"
+        | "hic-transitions"
+        | "csg-sculptor"
         | "physics-forge"
         | "indirect-swarm"
         | "hero-header";
@@ -145,6 +147,39 @@ export const EXAMPLES: Record<ExampleMeta["id"], ExampleMeta> = {
         prompt: "Add a 3D background to my website's hero header with two live modes: (1) a floating iridescent clearcoat sculpture with orbiting brushed-metal rings composited transparently over the webpage's own CSS background (supporting both Light and Dark site themes) while casting a soft real-time shadow onto the page via an invisible shadow catcher, lit with studio IBL and a rectangular softbox light, and (2) a zero-geometry fullscreen WGSL aurora shader backdrop with cursor-reactive ripples. Keep native page scrolling and text selection working with pointer-events: none, animate the 3D hero smoothly on scroll and mouse parallax, pause automatically via IntersectionObserver when scrolled off-screen, and honor prefers-reduced-motion.",
         sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/hero-header",
         path: "./hero-header/",
+    },
+    "hic-transitions": {
+        id: "hic-transitions",
+        title: "HTML-in-Canvas Transitions Studio",
+        model: "Claude Opus 5.5",
+        modelId: "claude-opus-5.5",
+        engine: "Underglass 0.9.0 (@underglass/react + @underglass/core) + React 19",
+        skills: ["babylon-core-rules", "web-3d-underglass-ui", "web-3d-html-in-canvas"],
+        mcpTools: ["validate_wgsl"],
+        prompt: "Build an interactive HTML-in-Canvas Transitions & GPU Effects Studio in React 19 where a real interactive DOM card deck transitions seamlessly on the GPU with Underglass. Include three layout presets (3D Fan, Perspective Grid, Diagonal Cascade) plus a Shuffle Wave trigger using staggered GPU transitions, category filter tabs that mount and unmount cards smoothly with Presence enter/exit motion, four live transition shader effects (Ripple, Chromatic, Dissolve, and a custom WGSL Liquid Prism effect validated with Tint) runnable on the active card or across the deck, an animated decorative WGSL backdrop, a contrast-protected interactive card sheen, pointer-driven 3D tilt with exact native hit-testing on tilted buttons, a spotlight focus mode with an accessible NativeOverlay detail dialog, reduced-motion support, and a status badge reporting native HTML-in-Canvas, polyfill, or DOM fallback.",
+        sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/hic-transitions",
+        path: "./hic-transitions/",
+    },
+    "csg-sculptor": {
+        id: "csg-sculptor",
+        title: "Interactive CSG Boolean Sculptor",
+        model: "Claude Sonnet 5.5",
+        modelId: "claude-sonnet-5.5",
+        engine: "Babylon Lite 1.44.0 (WebGPU + Synchronous BSP CSG + SSAO + GLB Export)",
+        skills: [
+            "babylon-core-rules",
+            "lite-csg",
+            "lite-materials",
+            "lite-lights-shadows",
+            "web-3d-visual-polish",
+            "web-3d-controls-and-cameras",
+            "lite-asset-loading",
+            "web-3d-app-integration",
+        ],
+        mcpTools: [],
+        prompt: "Build an interactive 3D CSG Boolean Sculpting Workshop in Babylon Lite where users carve, intersect, or fuse a studio sculpture in real time on a grounded pedestal. Include three base solids (Box, Sphere, Cylinder), four cutter shapes (Sphere, Cylinder, Box, Cross-Bore), Subtract / Intersect / Union boolean operations, live X/Y/Z offset and cutter-scale sliders, Randomize Cut, Orbit Cutter animation, and an X-Ray Cutter Preview toggle. Style the sculpted solid with four studio PBR materials (Brushed Titanium with anisotropy, Clearcoat Emerald, Warm Bronze, Iridescent Obsidian), lit by procedural sky IBL, a 3-point rig, PCF shadows, and subtle SSAO. Add smooth interruptible Hero / Top Cut / Close-Up camera presets, live vertex/triangle/operation/timing stats, and one-click GLB export of the sculpted solid alone.",
+        sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/csg-sculptor",
+        path: "./csg-sculptor/",
     },
 };
 

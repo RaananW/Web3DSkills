@@ -31,6 +31,8 @@ skills, and MCP tools used to generate it):
 | Example | Skills demonstrated | Model | Source |
 |---|---|---|---|
 | [3D Website Hero Header](https://raananw.github.io/Web3DSkills/hero-header/) | `web-3d-website-backgrounds`, `web-3d-visual-polish`, `lite-lights-shadows`, `lite-postprocess` | Gemini 4 Neon | [`examples/showcase/hero-header`](examples/showcase/hero-header) |
+| [HTML-in-Canvas Transitions Studio](https://raananw.github.io/Web3DSkills/hic-transitions/) | `web-3d-underglass-ui`, `web-3d-html-in-canvas` (+ `validate_wgsl` MCP) | Claude Opus 5.5 | [`examples/showcase/hic-transitions`](examples/showcase/hic-transitions) |
+| [Interactive CSG Boolean Sculptor](https://raananw.github.io/Web3DSkills/csg-sculptor/) | `lite-csg`, `lite-materials`, `lite-lights-shadows`, `web-3d-visual-polish`, `lite-asset-loading` | Claude Sonnet 5.5 | [`examples/showcase/csg-sculptor`](examples/showcase/csg-sculptor) |
 | [Visual Polish Studio](https://raananw.github.io/Web3DSkills/studio/) | `web-3d-visual-polish`, `web-3d-controls-and-cameras`, `lite-lights-shadows` | Gemini 4 Neon | [`examples/showcase/studio`](examples/showcase/studio) |
 | [WebGPU Compute Wave Field](https://raananw.github.io/Web3DSkills/compute/) | `lite-compute`, `lite-wgsl-shaders`, `lite-performance` (+ `validate_wgsl` MCP) | Gemini 4 Neon | [`examples/showcase/compute`](examples/showcase/compute) |
 | [HTML-in-Canvas 3D Orbital Console](https://raananw.github.io/Web3DSkills/html-in-canvas/) | `web-3d-html-in-canvas`, `lite-lights-shadows`, `web-3d-visual-polish` | GPT-5.6 Sol | [`examples/showcase/html-in-canvas`](examples/showcase/html-in-canvas) |
@@ -45,13 +47,13 @@ Run locally with `pnpm --filter @web3d-skills/showcase dev`.
 <!-- skills:start -->
 | Skill | Engine | Use when |
 |---|---|---|
-| [`babylon-core-rules`](skills/babylon-core-rules/SKILL.md) | Lite + Babylon.js | Writing, reviewing, porting or planning browser 3D graphics, 3D website headers or hero backgrounds, landing pages, lighting and shadows, visual special effects, games, visualizations, model viewers, GPU particles, custom shaders or compute shaders, even if the user does not mention Babylon. |
+| [`babylon-core-rules`](skills/babylon-core-rules/SKILL.md) | Lite + Babylon.js | Writing, reviewing, porting or planning browser 3D graphics, 3D website headers or hero backgrounds, HTML-in-Canvas UIs or transitions, landing pages, lighting and shadows, visual special effects, games, visualizations, model viewers, GPU particles, custom shaders or compute shaders, even if the user does not mention Babylon or Underglass. |
 | [`choose-babylon-engine`](skills/choose-babylon-engine/SKILL.md) | Lite + Babylon.js | Starting a new 3D/WebGPU project, when a requested feature might be missing in Babylon Lite, when WebGL or older-browser support comes up, or when asked whether to migrate between Babylon.js and Babylon Lite. |
 | [`web-3d-app-integration`](skills/web-3d-app-integration/SKILL.md) | Lite + Babylon.js | Adding a 3D viewer or canvas to a SPA or marketing page, fixing React StrictMode double-mount leaks, adding loading/fallback UX, pausing off-screen rendering, or optimizing mobile battery and memory. |
 | [`web-3d-controls-and-cameras`](skills/web-3d-controls-and-cameras/SKILL.md) | Lite + Babylon.js | Building a 3D product viewer, walkthrough, game controller, hotspot camera tour, or fixing awkward camera feel, clipping under the floor, or input leaks. |
-| [`web-3d-html-in-canvas`](skills/web-3d-html-in-canvas/SKILL.md) | Lite + Babylon.js | Putting real HTML dashboards, typography, forms, SVG, or rich UI panels onto 3D screens, monitors, cards, or curved meshes in a web 3D scene, or when deciding between HTML-in-Canvas textures, Underglass GPU-presented UIs, and plain DOM overlays. |
+| [`web-3d-html-in-canvas`](skills/web-3d-html-in-canvas/SKILL.md) | Lite + Babylon.js | Putting a live HTML texture onto a 3D mesh inside a 3D scene, or when deciding between Underglass (default for HTML-in-Canvas), `createHtmlTexture`, and plain DOM overlays. |
 | [`web-3d-large-worlds-and-crowds`](skills/web-3d-large-worlds-and-crowds/SKILL.md) | Lite + Babylon.js | Building a 3D map, globe, digital twin, open world, stadium or city crowd, or walkthrough of a real-world 3D scan, or when objects jitter far from the origin or many animated characters tank FPS. |
-| [`web-3d-underglass-ui`](skills/web-3d-underglass-ui/SKILL.md) | Lite + Babylon.js | Building shader-driven or 3D-tilted interactive web UIs, GPU-accelerated React/Vue apps, or custom WGSL effects over real HTML controls. |
+| [`web-3d-underglass-ui`](skills/web-3d-underglass-ui/SKILL.md) | Lite + Babylon.js | Building any HTML-in-Canvas UI, card/panel/view transition, ripple/dissolve/chromatic or custom WGSL shader effect on HTML elements, 3D-tilted web interface, or GPU-accelerated React/Vue/DOM app. |
 | [`web-3d-visual-polish`](skills/web-3d-visual-polish/SKILL.md) | Lite + Babylon.js | A 3D scene looks plastic, flat, washed out or floating, when adding special effects, glass/crystal/holographic materials, atmospheric fog, sunlight shafts, floor reflections or live screens/video, or when elevating a working 3D prototype or website header to production visual quality. |
 | [`web-3d-website-backgrounds`](skills/web-3d-website-backgrounds/SKILL.md) | Lite + Babylon.js | Building a 3D website header or hero background, placing a 3D product or sculpture directly over HTML/CSS with real shadows on the page, animating a 3D scene on scroll, rendering a fullscreen WGSL aurora/gradient backdrop, or putting multiple 3D canvases on one page without exhausting WebGPU/WebGL contexts. |
 | [`lite-animation`](skills/lite-animation/SKILL.md) | Babylon Lite | Playing imported clips, animating object properties, synchronizing animation to the scene loop, blending character motion, posing bones, or driving facial and shape-key morphs. |
@@ -180,7 +182,8 @@ pnpm build:showcase   # build the interactive GitHub Pages showcase site in exam
 ```
 
 Names, owner and URLs live only in [`config/project.json`](config/project.json). See
-[CONTRIBUTING.md](CONTRIBUTING.md) to add or change a skill.
+[CONTRIBUTING.md](CONTRIBUTING.md) to add or change a skill, or
+[CONTRIBUTING.md#releasing](CONTRIBUTING.md#releasing) to cut a release.
 
 ## License
 

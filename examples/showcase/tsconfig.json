@@ -18,6 +18,9 @@
     "html-in-canvas/**/*.ts",
     "underglass/**/*.ts",
     "underglass/**/*.tsx",
+    "hic-transitions/**/*.ts",
+    "hic-transitions/**/*.tsx",
+    "csg-sculptor/**/*.ts",
     "physics-forge/**/*.ts",
     "indirect-swarm/**/*.ts",
     "vite.config.ts"

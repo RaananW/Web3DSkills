@@ -414,8 +414,9 @@ or use `VideoTexture` (`@babylonjs/core/Materials/Textures/videoTexture`) in Bab
 
 ### Live DOM / HTML-in-Canvas textures (Babylon Lite)
 
-Where the browser supports the experimental HTML-in-Canvas WebGPU extension, you can render real
-HTML/CSS directly onto a 3D mesh texture—always feature-detect first and fall back to a
+For GPU-presented HTML UI, transitions, and shader effects on DOM elements, default to **Underglass**
+(`web-3d-underglass-ui`). When you need to map a non-interactive HTML display directly onto a 3D
+mesh inside a lit scene, feature-detect HTML-in-Canvas first and fall back to a
 `CanvasRenderingContext2D` dynamic texture:
 
 ```ts engine=lite

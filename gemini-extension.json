@@ -1,6 +1,6 @@
 {
     "name": "web3d-skills",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "description": "Agent Skills for 3D, WebGPU, HTML-in-Canvas and GPU-presented web experiences, powered by Babylon Lite, Babylon.js and Underglass.",
     "contextFileName": "GEMINI.md",
     "mcpServers": {
@@ -8,7 +8,7 @@
             "command": "npx",
             "args": [
                 "-y",
-                "web3d-skills-mcp@0.1.3"
+                "web3d-skills-mcp@0.1.4"
             ]
         }
     }

@@ -104,6 +104,42 @@ Run `pnpm update:engines --lite <version> --core <version>`, then follow the rep
 Tooling dependencies (TypeScript, Vite, Vitest and so on) are updated by Dependabot. The engines are
 excluded there because they need skill re-verification.
 
+## Releasing
+
+Release tags (`v*`) are protected by a repository tag ruleset so only repository admins can create,
+move, or delete them.
+
+1. Bump `"version"` to `X.Y.Z` in all four files:
+   - `config/project.json`
+   - `packages/cli/package.json`
+   - `packages/mcp/package.json`
+   - `server.json` (both top-level `version` and `packages[0].version`)
+2. Run `pnpm build:adapters` to regenerate plugin manifests, MCP configs, `README.md`, `GEMINI.md`,
+   and `llms*.txt` with the new version.
+3. Run `pnpm check` (and `pnpm build:showcase` if `examples/showcase/` changed).
+4. Commit the changes on `main`, create an annotated tag, and push both:
+
+   ```bash
+   git tag -a vX.Y.Z -m "Release vX.Y.Z"
+   git push origin main vX.Y.Z
+   ```
+
+Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which:
+
+- verifies all four version files match the tag and `packages/mcp/package.json#mcpName` matches
+  `server.json#name`;
+- runs `pnpm check`, packs and smoke-tests both npm tarballs outside the workspace, and validates
+  `server.json` with a cosign-verified `mcp-publisher` binary;
+- publishes `web3d-skills` and `web3d-skills-mcp` to npm with `--provenance` (via npm OIDC Trusted
+  Publishing, or `NPM_TOKEN` fallback);
+- publishes `server.json` to the Official MCP Registry via GitHub OIDC;
+- creates the GitHub Release `vX.Y.Z` with generated release notes.
+
+To test the release pipeline without publishing, trigger the **Release** workflow manually
+(`workflow_dispatch`) with `dry_run: true`. Pushing changes under `examples/showcase/` to `main`
+separately triggers [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to redeploy the
+GitHub Pages showcase.
+
 ## Generated files
 
 Don't edit these by hand. CI fails when they drift:

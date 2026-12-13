@@ -1,28 +1,30 @@
 ---
 name: web-3d-underglass-ui
-description: Build GPU-presented interactive web UIs with Underglass (`@underglass/react`, `@underglass/vue`, `@underglass/core`, `@underglass/ui`, `@underglass/html-in-canvas-polyfill`) on top of WebGPU and HTML-in-Canvas (powered by Babylon Lite). Keeps one live DOM/React/Vue tree with native focus, inputs, forms, selection, accessibility, and automatic plain-DOM fallback while adding GPU motion, 3D perspective tilt, WGSL shader effects, and contrast-protected Strata 3D UI materials. Use when building shader-driven or 3D-tilted interactive web UIs, GPU-accelerated React/Vue apps, or custom WGSL effects over real HTML controls.
+description: Default framework for HTML-in-Canvas (HIC) on the web — build GPU-presented interactive web UIs, smooth GPU transitions (`transition`, `transitionGroup`, `<Presence>` enter/exit), 3D perspective tilt, and built-in or custom WGSL shader effects (`ripple`, `chromatic`, `dissolve`, `defineEffect`) with Underglass (`@underglass/react`, `@underglass/vue`, `@underglass/core`, `@underglass/ui`, `@underglass/html-in-canvas-polyfill`) powered by Babylon Lite. Keeps one live DOM/React/Vue tree with native focus, inputs, forms, selection, accessibility, contrast-protected Strata 3D UI materials, and automatic plain-DOM fallback. Use when building any HTML-in-Canvas UI, card/panel/view transition, ripple/dissolve/chromatic or custom WGSL shader effect on HTML elements, 3D-tilted web interface, or GPU-accelerated React/Vue/DOM app.
 license: Apache-2.0
 metadata:
   engine: both
   babylon-lite: ">=1.44.0 <1.45.0"
   babylonjs: ">=9.39.0 <9.40.0"
-  last-verified: "2026-12-09"
+  last-verified: "2026-12-13"
 ---
 
-# GPU-Presented Web UI with Underglass
+# GPU-Presented Web UI & HTML-in-Canvas Transitions with Underglass
 
-**Underglass** presents your real React, Vue, or plain-DOM interface through a WebGPU canvas
-powered by `@babylonjs/lite` and the WICG **HTML-in-Canvas** API. There is no second UI tree and
-no cloned controls: native focus, typing, forms, text selection, scrollbars, and screen-reader
-semantics stay on your original elements, while the GPU handles composition, motion, 3D tilt,
-WGSL shader effects, and physical surface lighting.
+**Underglass is the default framework for HTML-in-Canvas (HIC).** It presents your real React, Vue,
+or plain-DOM interface through a WebGPU canvas powered by `@babylonjs/lite` and the WICG
+**HTML-in-Canvas** API. There is no second UI tree and no cloned controls: native focus, typing,
+forms, text selection, scrollbars, and screen-reader semantics stay on your original elements, while
+the GPU handles composition, coordinated transitions (`transition`, `transitionGroup`,
+`<Presence>`), 3D tilt, built-in and custom WGSL shader effects (`ripple`, `chromatic`, `dissolve`,
+`defineEffect`), and physical surface lighting—with automatic plain-DOM fallback.
 
 ## 1. When to use Underglass vs other 3D UI approaches
 
 | Need | Best skill |
 |---|---|
-| Interactive web UI (buttons, forms, cards, dialogs) presented through WebGPU with 3D tilt, WGSL shaders, and automatic DOM fallback | **This skill (`web-3d-underglass-ui`)** |
-| Live HTML rendered onto an arbitrary **3D mesh** (a monitor, billboard, or curved screen inside a 3D world) | **`web-3d-html-in-canvas`** (`createHtmlTexture`) |
+| **Default for HTML-in-Canvas:** GPU transitions (`transition`, `transitionGroup`, `<Presence>` enter/exit), built-in or custom WGSL effects (`ripple`, `chromatic`, `dissolve`, `defineEffect`), 3D card/panel tilt, Strata 3D UI materials, or interactive web UI (buttons, forms, dialogs) with automatic DOM fallback | **This skill (`web-3d-underglass-ui`)** |
+| Non-interactive live HTML painted onto an arbitrary **3D mesh** (a monitor, billboard, or curved screen inside a larger 3D scene) | **`web-3d-html-in-canvas`** (`createHtmlTexture`) |
 | Plain HTML/CSS HUD floating over a 3D scene | **`lite-ui-and-overlays`** |
 | In-world 3D UI that must run on **WebGL2 / non-WebGPU browsers** | **`babylonjs-gui`** (`AdvancedDynamicTexture`) |
 
@@ -236,9 +238,14 @@ native hit-testing, and ordinary DOM CSS from that same matrix:
   `controller.transitionGroup(items, staggerMs)` coordinates up to 8 layers with a shared clock.
 - **Mount/unmount transitions (React):** wrap conditional children in
   `<Presence id="panel" present={open} enter={...} exit={...} />` so exit motion finishes before
-  unmounting.
+  unmounting. End the `enter` keyframes on the layer's resting transform, keep tilted layers inside
+  the stage bounds even in hidden/exit poses, and guard `<Presence>` with an error boundary or gate
+  toggles on `gpu.state()` (it calls `transition()` synchronously, which throws during GPU admission
+  or while another transition already owns the layer).
 - **Pointer-driven frames:** `controller.setTransform(id, transform)` batches updates per task;
   remember every omitted channel resets to identity (`0` for offsets/angles, `1` for scale/opacity).
+  `setTransform` throws while an active `transition()` owns the layer, so skip or catch pointer tilt
+  updates during transitions.
 - **Reduced motion & hidden tabs:** Underglass honors `prefers-reduced-motion` and pauses clocks
   when the tab is hidden.
 
@@ -255,7 +262,9 @@ permanently relight interactive controls without breaking legibility).
   effects.
 - **Interaction safety:** continuous effects require a `decorative: true` layer
   (`interaction: "decorative"`). On interactive layers, pass `interaction: "inert"` for brief
-  transitions so displaced pixels never mismatch a clickable control.
+  transitions so displaced pixels never mismatch a clickable control. Because `interaction: "inert"`
+  sets `inert` on the layer's subtree and drops keyboard focus, save `document.activeElement` before
+  starting an inert effect pulse and restore focus when the effect clears.
 - **Security:** never build `wgsl` strings from user input.
 
 ### Contrast-protected interactive materials (`setMaterial`)
@@ -372,8 +381,12 @@ trigger a fallback to plain DOM are:
 - Keep shadows and visual overflow inside each layer's box, and never place a tilted/rotated layer
   inside an `overflow: hidden` or scrolling ancestor.
 - Put `<dialog>`, `popover`, `contenteditable`, and portal menus inside `NativeOverlay`.
-- Stay within layer budgets (default 32 layers / 2M captured pixels; configurable up to 64 via
-  `budgets.layers` and higher `budgets.pixels` when full-bleed backdrops run on Retina/2× displays).
+- Stay within layer budgets (default `32` layers / `2,000,000` **CSS pixels**, with the output
+  bitmap additionally capped at `4×` `budgets.pixels` in device pixels; raise `budgets.layers` up to
+  `64` and `budgets.pixels` when full-bleed backdrops run on large or Retina displays).
+- To distinguish native HTML-in-Canvas from the polyfill in a status badge, read `htmlInCanvas` from
+  the status returned by `await controller.enable(...)` (or from `install()`); `onStatusChange`
+  reports `mode` and `reason` without `htmlInCanvas`.
 
 ## 9. Runnable example
 

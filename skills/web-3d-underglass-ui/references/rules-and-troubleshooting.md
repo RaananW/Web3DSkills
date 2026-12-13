@@ -44,8 +44,11 @@ this checklist to keep GPU presentation admitted and stable.
   layer can blur the layer's own captured texture instead of sampling the GPU backdrop behind it.
   Use translucent gradients, subtle borders, or a custom WGSL material instead.
 - **No clipping ancestors on tilted or rotated layers:** A layer with `rotation`, `tiltX`, or
-  `tiltY` must not sit inside an `overflow: hidden` or scrolling ancestor, and must not clip its
-  own overflow while tilted.
+  `tiltY` must not sit inside an `overflow: hidden` or scrolling ancestor, must not clip its own
+  overflow while tilted, and must remain inside the stage bounds even in hidden or exit poses.
+- **Fully opaque backgrounds on overlapping cards:** When tilted or stacked cards overlap (such as
+  fanned or cascaded decks), give card bodies fully opaque backgrounds (`#...`) rather than
+  near-opaque `rgba(..., 0.97)` so text from lower cards never bleeds through.
 
 ## 2. Native overlays and third-party UI libraries
 
@@ -65,7 +68,7 @@ Render them inside `<NativeOverlay>` (React/Vue) or pass `useNativeOverlayHost()
 | Budget | Default | Notes |
 |---|---|---|
 | Enrolled layers | `32` (configurable up to `64` via `budgets.layers`) | Group related controls into one panel layer instead of enrolling every button. |
-| Captured pixels | `2,000,000` | High-DPR full-screen layers add up quickly; keep decorative layers sized tightly to their visual area. |
+| Captured pixels | `2,000,000` CSS pixels (output bitmap capped at `4×` in device pixels) | Full-viewport backdrops or many large layers add up quickly; keep decorative layers sized tightly or raise `budgets.pixels`. |
 | Effect chain length | `1..3` operations per layer | Each kind at most once; sampling/displacement (`ripple`, `chromatic`, custom displacement) must precede color (`dissolve`, custom color). |
 | Custom material interior delta | `interior.max <= 0.1` | Recommended `0.04` to keep text contrast WCAG-safe. |
 | 3D tilt | `tiltX` / `tiltY` within `±60°`, `perspective >= 100` | Default `perspective` is `1600` CSS px. |
@@ -77,8 +80,9 @@ Render them inside `<NativeOverlay>` (React/Vue) or pass `useNativeOverlayHost()
 | `offscreen` | `enable()` was called while the stage had zero size or was scrolled outside the viewport. | Call `controller.enable({ whenVisible: true })` and give the stage explicit CSS dimensions. |
 | `unsupported` / missing HTML-in-Canvas | Browser does not expose native `content="drawable"` / `drawElementImageToTexture` and no polyfill is installed. | Leave in plain DOM (recommended for Safari) or lazily install `@underglass/html-in-canvas-polyfill` on Chromium before `enable()`. |
 | WGSL compile error fallback | Custom `defineEffect` WGSL failed WebGPU shader compilation. | Inspect `controller.state().reason` for the WGSL compiler message; verify parameter slots (`parameters.x..w`) and return type (`vec4f` for `color`, `vec2f` for `displacement`). |
-| Controls feel unresponsive during an effect | `setEffects` with `interaction: "inert"` intentionally makes the layer inert while pixels are displaced. | Use `setEffects` only on `decorative` layers or short transitions; use `setMaterial` for permanent shading on interactive layers. |
+| Controls feel unresponsive or lose focus during an effect | `setEffects` with `interaction: "inert"` intentionally makes the layer inert while pixels are displaced, which drops keyboard focus. | Use `setEffects` only on `decorative` layers or short pulses (saving and restoring `document.activeElement` when the pulse clears); use `setMaterial` for permanent shading on interactive layers. |
+| `setTransform` or `<Presence>` throws during motion | Calling `setTransform` while a `transition()` owns the layer, or toggling `<Presence>` during GPU admission / an active transition, throws a lifecycle error. | Catch/skip pointer-driven `setTransform` updates while a transition owns the layer, gate `<Presence>` toggles on `gpu.state()`, and wrap `<Presence>` in an error boundary. |
 | `Tilted layers require proven projective native hit testing` or `possibly occluded` | Fixed page chrome (a topbar, navbar, or floating button) sits over the Underglass stage and intercepts `document.elementFromPoint()` during the admission probe. | Offset the stage below fixed navigation bars (e.g. `top: 58px` or flex column layout) so the stage is completely unoccluded. |
 | `Runtime mount has not completed` | `gpu.state()`, `gpu.setTransform()`, `gpu.setMaterial()`, or `gpu.setEffects()` was called synchronously inside a React mount `useEffect` during `mountCanvasApp`. | Pass initial transforms as `<Surface transform={...}>` props and apply `setMaterial`/`setEffects` after `await controller.enable(...)` resolves or in `onStatusChange` when `mode === "gpu"`. |
 | `EnrollmentError` on mount | Layer is nested inside another layer, has a duplicate `id`, is not connected inside the Underglass container, or uses `useSurfaceRef({ decorative: true })` without `inert` and `aria-hidden="true"`. | Ensure unique `id`s, attach layers as direct children of the root, and add `inert` + `aria-hidden="true"` on custom decorative elements. |
-| Pixel budget fallback on Retina / HiDPI | A full-viewport backdrop or several large layers exceed the default `2,000,000` physical-pixel budget at `devicePixelRatio >= 2`. | Keep decorative backdrops sized tightly, or raise `budgets: { pixels: 8_000_000 }` in `mountCanvasApp` / `mountApplicationModule` options. |
+| Pixel budget fallback on large or Retina displays | A full-viewport backdrop or several large layers exceed the default `2,000,000` CSS-pixel budget (or the `4×` device-pixel output-bitmap cap). | Keep decorative backdrops sized tightly, or raise `budgets: { pixels: 8_000_000 }` in `mountCanvasApp` / `mountApplicationModule` options. |

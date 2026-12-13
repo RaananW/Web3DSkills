@@ -3,7 +3,7 @@
     "displayName": "Web3D Skills",
     "pluginName": "web3d-skills",
     "marketplaceName": "web3d-skills",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "description": "Agent Skills for 3D, WebGPU, HTML-in-Canvas and GPU-presented web experiences, powered by Babylon Lite, Babylon.js and Underglass.",
     "keywords": ["web3d", "3d", "webgpu", "wgsl", "gpu", "babylonjs", "babylon-lite", "underglass", "html-in-canvas", "agent-skills"],
     "license": "Apache-2.0",
