@@ -64,11 +64,15 @@ export function expectedSymbols(expect: EvalExpect): string[] {
 const CODE_LANGS = new Set(["ts", "typescript", "tsx", "js", "javascript", "mjs"]);
 const IMPORTS_ENGINE = /from\s*["'](?:@babylonjs\/|@underglass\/)/;
 
-/** Code blocks from an answer that import a Babylon or Underglass package; those are the ones graded. */
-export function answerCode(answer: string): string[] {
+function answerBlocks(answer: string): Array<{ lang: string; code: string }> {
     return extractCodeBlocks(answer)
         .filter((b) => CODE_LANGS.has(b.lang) && IMPORTS_ENGINE.test(b.code))
-        .map((b) => b.code);
+        .map((b) => ({ lang: b.lang, code: b.code }));
+}
+
+/** Code blocks from an answer that import a Babylon or Underglass package; those are the ones graded. */
+export function answerCode(answer: string): string[] {
+    return answerBlocks(answer).map((b) => b.code);
 }
 
 export interface EvalCheck {
@@ -88,7 +92,8 @@ export interface EvalGrade {
 export type Typecheck = (units: CheckUnit[]) => SnippetDiagnostic[];
 
 export function gradeAnswer(answer: string, expect: EvalExpect, typecheck: Typecheck): EvalGrade {
-    const blocks = answerCode(answer);
+    const rawBlocks = answerBlocks(answer);
+    const blocks = rawBlocks.map((b) => b.code);
     const code = blocks.join("\n");
     const checks: EvalCheck[] = [];
     const wordIn = (symbol: string): boolean => new RegExp(`\\b${symbol.replace(/\$/g, "\\$")}\\b`).test(code);
@@ -102,8 +107,17 @@ export function gradeAnswer(answer: string, expect: EvalExpect, typecheck: Typec
     const hits = blocks.flatMap((b) => findForbidden(b, expect.engine));
     checks.push({ name: "no-forbidden-apis", pass: hits.length === 0, detail: hits.map((h) => h.rule.id).join(", ") || undefined });
 
-    if (blocks.length) {
-        const diagnostics = typecheck(blocks.map((b) => ({ source: "answer", line: 1, code: b, engine: expect.engine, inPlace: false })));
+    if (rawBlocks.length) {
+        const diagnostics = typecheck(
+            rawBlocks.map((b) => ({
+                source: "answer",
+                line: 1,
+                code: b.code,
+                engine: expect.engine,
+                inPlace: false,
+                tsx: b.lang === "tsx" || /from\s*["'](?:react|@underglass\/react)["']/.test(b.code),
+            })),
+        );
         const shown = diagnostics.slice(0, 5).map((d) => d.message.split("\n")[0]).join(" | ");
         checks.push({ name: "compiles", pass: diagnostics.length === 0, detail: diagnostics.length ? `${diagnostics.length} error(s): ${shown}` : undefined });
     } else {

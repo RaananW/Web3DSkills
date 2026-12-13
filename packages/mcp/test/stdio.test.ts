@@ -3,7 +3,8 @@
  * This also proves nothing but protocol messages reaches stdout (the WGSL compiler is native code).
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -37,6 +38,25 @@ describe("built package", () => {
         const pid = transport.pid!;
         await client.close();
         await expect.poll(() => isRunning(pid), { timeout: 5_000 }).toBe(false);
+    }, 60_000);
+
+    it("validates Lite code from an empty cwd without @webgpu/types installed", async () => {
+        const cleanDir = mkdtempSync(join(tmpdir(), "web3d-mcp-clean-"));
+        try {
+            const transport = new StdioClientTransport({ command: process.execPath, args: [join(dist, "main.js")], cwd: cleanDir, stderr: "pipe" });
+            const client = new Client({ name: "e2e-clean", version: "0.0.0" });
+            await client.connect(transport);
+            const checked = await client.callTool({
+                name: "validate_babylon_code",
+                arguments: {
+                    code: 'import { createBox, createEngine } from "@babylonjs/lite";\nexport async function init(canvas: HTMLCanvasElement) { const e = await createEngine(canvas); return createBox(e, { size: 1 }); }\n',
+                },
+            });
+            expect((checked.content as { text: string }[])[0]!.text).toMatch(/^OK: no problems found/);
+            await client.close();
+        } finally {
+            rmSync(cleanDir, { recursive: true, force: true });
+        }
     }, 60_000);
 });
 

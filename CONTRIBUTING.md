@@ -104,20 +104,47 @@ Run `pnpm update:engines --lite <version> --core <version>`, then follow the rep
 Tooling dependencies (TypeScript, Vite, Vitest and so on) are updated by Dependabot. The engines are
 excluded there because they need skill re-verification.
 
+## Versioning and stability
+
+Starting with `1.0.0`, `web3d-skills` and `web3d-skills-mcp` follow [Semantic Versioning](https://semver.org/):
+
+- **Stable public contract (breaking changes require a major version bump):**
+  - Skill identifiers (`skills/<name>/` and frontmatter `name`)—existing skills are never silently
+    renamed or deleted; deprecated skills remain with a notice for at least one minor release.
+  - CLI commands (`install`, `update`, `uninstall`, `list`, `mcp`), options (`--target`, `--scope`,
+    `--only`, `--dir`, `--dry-run`, `--force`, `--write`, `--help`, `--version`), and target IDs
+    (`copilot`, `claude`, `codex`, `cursor`, `gemini`, `agents`, `all`).
+  - MCP tool names and required input schemas (`search_babylon_lite_api`, `get_babylon_lite_api`,
+    `validate_babylon_code`, `validate_wgsl`, `recommend_babylon_engine`), resource URI template
+    (`babylon-skill://<name>`), and workflow prompt names (`start-lite-scene`,
+    `port-babylonjs-to-lite`, `port-threejs-to-babylon`, `port-shadertoy-to-lite`,
+    `write-lite-wgsl-material`).
+- **Additive changes (minor version bump):** new skills, new CLI options/targets, new optional MCP
+  tool parameters, new prompts, and updated engine support ranges.
+- **Fixes and refinements (patch version bump):** wording clarifications, bug fixes, showcase
+  updates, and upstream bug-fix/patch re-verifications.
+- **Preview skills (`metadata.stability: "preview"`):** skills that track pre-1.0 upstream APIs or
+  evolving browser standards—currently `web-3d-underglass-ui` (`@underglass/*` `0.9.x`) and
+  `web-3d-html-in-canvas` (WICG HTML-in-Canvas)—may revise guidance in minor releases as their
+  upstream APIs stabilize.
+
+Every release must summarize user-visible changes in [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Releasing
 
 Release tags (`v*`) are protected by a repository tag ruleset so only repository admins can create,
 move, or delete them.
 
-1. Bump `"version"` to `X.Y.Z` in all four files:
+1. Move entries from `[Unreleased]` into a dated `[X.Y.Z]` section in `CHANGELOG.md`.
+2. Bump `"version"` to `X.Y.Z` in all four files:
    - `config/project.json`
    - `packages/cli/package.json`
    - `packages/mcp/package.json`
    - `server.json` (both top-level `version` and `packages[0].version`)
-2. Run `pnpm build:adapters` to regenerate plugin manifests, MCP configs, `README.md`, `GEMINI.md`,
+3. Run `pnpm build:adapters` to regenerate plugin manifests, MCP configs, `README.md`, `GEMINI.md`,
    and `llms*.txt` with the new version.
-3. Run `pnpm check` (and `pnpm build:showcase` if `examples/showcase/` changed).
-4. Commit the changes on `main`, create an annotated tag, and push both:
+4. Run `pnpm check` (and `pnpm build:showcase` if `examples/showcase/` changed).
+5. Commit the changes on `main`, create an annotated tag, and push both:
 
    ```bash
    git tag -a vX.Y.Z -m "Release vX.Y.Z"

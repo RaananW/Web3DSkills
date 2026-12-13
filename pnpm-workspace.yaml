@@ -5,3 +5,5 @@ allowBuilds:
   esbuild: true
   # Its postinstall only strips the macOS quarantine attribute, which package managers don't set.
   webgpu: false
+minimumReleaseAgeExclude:
+  - '@underglass/html-in-canvas-polyfill@1.0.0'

@@ -14,6 +14,8 @@ export interface CheckUnit {
     engine: CodeEngine;
     /** Asset files are compiled in place; Markdown blocks are written to the cache. */
     inPlace: boolean;
+    /** Emit `.tsx` instead of `.ts` when caching this snippet so JSX compiles cleanly. */
+    tsx?: boolean;
 }
 
 export interface SnippetDiagnostic {
@@ -83,7 +85,7 @@ function typecheckInto(units: readonly CheckUnit[], root: string, options: ts.Co
     units.forEach((unit, index) => {
         let file = resolve(unit.source);
         if (!unit.inPlace) {
-            file = join(root, `snippet-${String(index).padStart(4, "0")}.ts`);
+            file = join(root, `snippet-${String(index).padStart(4, "0")}${unit.tsx ? ".tsx" : ".ts"}`);
             writeFileSync(file, unit.code);
         }
         fileToUnit.set(ts.sys.useCaseSensitiveFileNames ? file : file.toLowerCase(), unit);

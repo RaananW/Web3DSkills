@@ -141,8 +141,13 @@ export function createServer(projectRoot?: string, options: ServerOptions = {}):
         async ({ code, engine }) => {
             const ctx = await context();
             const resolved: CodeEngine = engine ?? (/["']@babylonjs\/core/.test(code) ? "babylonjs" : "lite");
+            const tsx = /from\s*["'](?:react|@underglass\/react)["']/.test(code);
             const forbidden = findForbidden(code, resolved).map((h) => `line ${h.line}: ${h.rule.message} (found \`${h.match}\`)`);
-            const diagnostics = typecheckUnits([{ source: "snippet", line: 1, code, engine: resolved, inPlace: false }], ctx.snippetCacheDir(), ctx.compilerOptions());
+            const diagnostics = typecheckUnits(
+                [{ source: "snippet", line: 1, code, engine: resolved, inPlace: false, tsx }],
+                ctx.snippetCacheDir(resolved, code),
+                ctx.compilerOptions(resolved, code, tsx),
+            );
             const all = ctx.apiIndex().entries.map((e) => e.name);
             const typeErrors = diagnostics.map((d) => {
                 const first = d.message.split("\n")[0]!;

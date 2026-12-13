@@ -174,6 +174,7 @@ Requires Node.js 20+ and pnpm.
 pnpm install
 pnpm check            # typecheck, unit tests, lint, snippet type-check, generated-file drift
 pnpm smoke            # render every skill example with assets/index.html in WebGPU Chrome (needs a GPU)
+pnpm smoke:published  # smoke-test published npx web3d-skills (all targets) and npx web3d-skills-mcp over stdio
 pnpm gen:api-index    # regenerate Lite API reference + feature status after bumping @babylonjs/lite
 pnpm update:engines   # bump engines to the latest releases, re-verify skills, write .cache/engine-update-report.md
 pnpm eval             # run eval prompts through Copilot CLI with/without skills and MCP, grade the answers
@@ -182,7 +183,9 @@ pnpm build:showcase   # build the interactive GitHub Pages showcase site in exam
 ```
 
 Names, owner and URLs live only in [`config/project.json`](config/project.json). See
-[CONTRIBUTING.md](CONTRIBUTING.md) to add or change a skill, or
+[CHANGELOG.md](CHANGELOG.md) for release history,
+[CONTRIBUTING.md](CONTRIBUTING.md) to add or change a skill,
+[Versioning and stability](CONTRIBUTING.md#versioning-and-stability) for the SemVer contract, or
 [CONTRIBUTING.md#releasing](CONTRIBUTING.md#releasing) to cut a release.
 
 ## License

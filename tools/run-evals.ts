@@ -18,6 +18,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import ts from "typescript";
 import { gradeAnswer, parseEvalFile, SNIPPET_COMPILER_OPTIONS, typecheckUnits, type CheckUnit, type EvalCase, type EvalGrade } from "@babylon-skills/shared";
 import { relPath, repoRoot } from "./lib/output.ts";
 
@@ -32,6 +33,7 @@ const { values } = parseArgs({
         "per-skill": { type: "string" },
         concurrency: { type: "string", default: "4" },
         timeout: { type: "string", default: "600" },
+        "min-pass-rate": { type: "string" },
         copilot: { type: "string" },
         regrade: { type: "string" },
     },
@@ -43,6 +45,7 @@ const onlySkills = values.skills?.split(",").map((s) => s.trim());
 const perSkill = values["per-skill"] ? Number(values["per-skill"]) : Infinity;
 const concurrency = Number(values.concurrency);
 const timeoutMs = Number(values.timeout) * 1000;
+const minPassRate = values["min-pass-rate"] !== undefined ? Number(values["min-pass-rate"]) : undefined;
 const copilot = values.copilot ?? process.env.COPILOT_BIN ?? findCopilot();
 const token = process.env.GH_TOKEN ?? execFileSync("gh", ["auth", "token"], { encoding: "utf8" }).trim();
 
@@ -63,8 +66,12 @@ interface Result extends Job {
 
 let runId = new Date().toISOString().replace(/[:.]/g, "-");
 
-// Grade like a real Vite + WebGPU project would compile.
-const GRADE_OPTIONS = { ...SNIPPET_COMPILER_OPTIONS, types: ["@webgpu/types", "vite/client"] };
+// Grade like a real Vite + WebGPU + React/Underglass project would compile.
+const GRADE_OPTIONS: ts.CompilerOptions = {
+    ...SNIPPET_COMPILER_OPTIONS,
+    jsx: ts.JsxEmit.ReactJSX,
+    types: ["@webgpu/types", "vite/client"],
+};
 const grade = (answer: string, evalCase: EvalCase): EvalGrade =>
     gradeAnswer(answer, evalCase.expect, (units: CheckUnit[]) => typecheckUnits(units, join(repoRoot, ".cache", "eval-snippets"), GRADE_OPTIONS));
 
@@ -110,17 +117,47 @@ await Promise.all(
 writeFileSync(join(outDir, "report.md"), renderReport(results));
 console.log(`\n${renderSummaryTable(results)}\nReport: ${relPath(join(outDir, "report.md"))}`);
 
+if (minPassRate !== undefined && Number.isFinite(minPassRate)) {
+    const gated = results.filter((r) => r.condition !== "none");
+    const target = gated.length ? gated : results;
+    const rate = target.length ? target.filter((r) => r.grade.pass).length / target.length : 0;
+    if (rate < minPassRate) {
+        console.error(`Eval gate failed: pass rate ${(rate * 100).toFixed(1)}% < required ${(minPassRate * 100).toFixed(1)}%.`);
+        process.exit(1);
+    }
+}
+
 async function runJob(job: Job): Promise<Result> {
     const started = Date.now();
     const work = mkdtempSync(join(tmpdir(), "babylon-eval-"));
     const project = join(work, "project");
     const home = join(work, "home");
     mkdirSync(join(project, "node_modules", "@babylonjs"), { recursive: true });
+    mkdirSync(join(project, "node_modules", "@underglass"), { recursive: true });
     mkdirSync(home);
     const packages = ["lite", "core", "gui", "loaders", "materials", "inspector", "serializers", "havok"];
-    for (const pkg of packages) symlinkSync(join(repoRoot, "node_modules", "@babylonjs", pkg), join(project, "node_modules", "@babylonjs", pkg));
+    const deps: Record<string, string> = {};
+    for (const pkg of packages) {
+        symlinkSync(join(repoRoot, "node_modules", "@babylonjs", pkg), join(project, "node_modules", "@babylonjs", pkg));
+        deps[`@babylonjs/${pkg}`] = "*";
+    }
+    const underglassPkgs = ["core", "react", "html-in-canvas-polyfill"];
+    for (const pkg of underglassPkgs) {
+        const src = join(repoRoot, "node_modules", "@underglass", pkg);
+        if (existsSync(src)) {
+            symlinkSync(src, join(project, "node_modules", "@underglass", pkg));
+            deps[`@underglass/${pkg}`] = "*";
+        }
+    }
+    for (const pkg of ["react", "react-dom"]) {
+        const src = [join(repoRoot, "node_modules", pkg), join(repoRoot, "examples", "showcase", "node_modules", pkg)].find((p) => existsSync(p));
+        if (src) {
+            symlinkSync(src, join(project, "node_modules", pkg));
+            deps[pkg] = "*";
+        }
+    }
     symlinkSync(join(repoRoot, "node_modules", "@webgpu"), join(project, "node_modules", "@webgpu"));
-    writeFileSync(join(project, "package.json"), JSON.stringify({ name: "app", private: true, type: "module", dependencies: Object.fromEntries(packages.map((pkg) => [`@babylonjs/${pkg}`, "*"])) }, null, 2));
+    writeFileSync(join(project, "package.json"), JSON.stringify({ name: "app", private: true, type: "module", dependencies: deps }, null, 2));
     execFileSync("git", ["init", "-q"], { cwd: project });
     if (job.condition === "skills" || job.condition === "skills+mcp") cpSync(join(repoRoot, "skills"), join(project, ".github", "skills"), { recursive: true });
 
@@ -173,9 +210,16 @@ function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEn
 }
 
 function findCopilot(): string {
-    const dir = join(homedir(), ".copilot-cli");
-    if (existsSync(dir)) {
-        const versions = readdirSync(dir).filter((v) => existsSync(join(dir, v, "copilot"))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const candidates = [
+        join(homedir(), ".copilot-cli"),
+        join(homedir(), "Library", "Caches", "copilot-sdk", "cli"),
+        join(homedir(), ".cache", "copilot-sdk", "cli"),
+    ];
+    for (const dir of candidates) {
+        if (!existsSync(dir)) continue;
+        const versions = readdirSync(dir)
+            .filter((v) => existsSync(join(dir, v, "copilot")))
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
         if (versions.length) return join(dir, versions.at(-1)!, "copilot");
     }
     return "copilot";

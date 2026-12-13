@@ -1,9 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { buildApiIndex, SNIPPET_COMPILER_OPTIONS, type ApiEntry, type ApiIndex } from "@babylon-skills/shared";
+import { buildApiIndex, SNIPPET_COMPILER_OPTIONS, type ApiEntry, type ApiIndex, type CodeEngine } from "@babylon-skills/shared";
 
 const moduleDir = dirname(fileURLToPath(import.meta.url));
 
@@ -84,22 +83,44 @@ export class ProjectContext {
         return parts.length ? parts.join("\n\n") : undefined;
     }
 
-    /** Compiler options for checking user code: include WebGPU types only when they resolve. */
-    compilerOptions(): ts.CompilerOptions {
-        const require = createRequire(join(this.lite.origin === "project" ? this.projectRoot : bundleRoot, "package.json"));
-        let hasWebGpuTypes = true;
-        try {
-            require.resolve("@webgpu/types/package.json");
-        } catch {
-            hasWebGpuTypes = false;
+    /** Resolve the root directory whose node_modules owns the packages imported by `code`. */
+    private resolutionBase(engine: CodeEngine, code: string): string {
+        if (engine === "babylonjs" && findPackageDir(this.projectRoot, "@babylonjs/core")) return this.projectRoot;
+        if (/@underglass\//.test(code) && (findPackageDir(this.projectRoot, "@underglass/core") || findPackageDir(this.projectRoot, "@underglass/react"))) {
+            return this.projectRoot;
         }
-        return { ...SNIPPET_COMPILER_OPTIONS, types: hasWebGpuTypes ? ["@webgpu/types"] : [] };
+        return this.lite.origin === "project" ? this.projectRoot : bundleRoot;
+    }
+
+    /** Compiler options for checking user code: resolve @webgpu/types explicitly via typeRoots so cwd never breaks lookups. */
+    compilerOptions(engine: CodeEngine = "lite", code = "", tsx = false): ts.CompilerOptions {
+        const base = this.resolutionBase(engine, code);
+        const webGpuDir = findPackageDir(base, "@webgpu/types") ?? findPackageDir(bundleRoot, "@webgpu/types");
+        const typeRoots: string[] = [];
+        const types: string[] = [];
+        if (webGpuDir) {
+            typeRoots.push(dirname(dirname(webGpuDir)));
+            types.push("@webgpu/types");
+        }
+        if (tsx) {
+            const reactTypesDir = findPackageDir(base, "@types/react") ?? findPackageDir(bundleRoot, "@types/react");
+            if (reactTypesDir) {
+                const atTypesRoot = dirname(reactTypesDir);
+                if (!typeRoots.includes(atTypesRoot)) typeRoots.push(atTypesRoot);
+                types.push("react");
+            }
+        }
+        return {
+            ...SNIPPET_COMPILER_OPTIONS,
+            ...(tsx ? { jsx: ts.JsxEmit.ReactJSX } : {}),
+            ...(typeRoots.length ? { typeRoots } : {}),
+            types,
+        };
     }
 
     /** Directory under which snippets are written, so module resolution finds the same engine copy. */
-    snippetCacheDir(): string {
-        const base = this.lite.origin === "project" ? this.projectRoot : bundleRoot;
-        return join(base, "node_modules", ".cache", "web3d-skills-mcp");
+    snippetCacheDir(engine: CodeEngine = "lite", code = ""): string {
+        return join(this.resolutionBase(engine, code), "node_modules", ".cache", "web3d-skills-mcp");
     }
 }
 

@@ -4,12 +4,17 @@ description: Map live, CSS-styled HTML and DOM elements onto arbitrary 3D world 
 license: Apache-2.0
 metadata:
   engine: both
+  stability: "preview"
   babylon-lite: ">=1.44.0 <1.45.0"
   babylonjs: ">=9.39.0 <9.40.0"
   last-verified: "2026-12-13"
 ---
 
 # HTML-in-Canvas: Live HTML on 3D Surfaces
+
+> **Preview stability:** This skill tracks the evolving WICG HTML-in-Canvas browser API (alongside
+> the stable `@underglass/html-in-canvas-polyfill` `1.0.x`). Its browser-level guidance may be
+> updated in minor releases as the browser specification stabilizes.
 
 The **WICG HTML-in-Canvas** standard lets the browser rasterize real, CSS-styled DOM subtrees
 directly into a WebGPU texture—preserving Flexbox, Grid, complex typography, international text
@@ -169,11 +174,11 @@ export async function mountHtmlScreen(canvas: HTMLCanvasElement, panelEl: HTMLEl
 - `srgb` (default `true`): keep `true` for UI color accuracy; Lite samples sRGB textures linearly
   for physically based lighting and tone mapping.
 
-## 4. Polyfill support for older Chrome/Edge
+## 4. Polyfill support for browsers without native HTML-in-Canvas
 
-For live, continuously updated HTML textures on Chromium browsers that have WebGPU and
-`Element.moveBefore` but do not yet expose native HTML-in-Canvas, install
-`@underglass/html-in-canvas-polyfill` **before** calling `createHtmlTexture`:
+For live, continuously updated HTML textures on WebGPU browsers that do not yet expose native
+HTML-in-Canvas, install `@underglass/html-in-canvas-polyfill` (`1.0+`) **before** calling
+`createHtmlTexture`:
 
 ```ts
 import { getStatus, hasNativeSupport, install, uninstall } from "@underglass/html-in-canvas-polyfill";
@@ -198,9 +203,13 @@ export function ensureHtmlInCanvas(): { native: boolean; polyfilled: boolean; cl
   (returning `{ native: true, polyfilled: false }`), so calling it directly never overrides the
   browser's native path. Avoid calling `getStatus()` without first calling `install()` — an
   uninitialized `getStatus()` returns `{ native: false, polyfilled: false }` even on native Chrome.
-- The polyfill requires WebGPU and `Element.moveBefore` (older Chrome/Edge). Browsers without
-  `moveBefore` (such as Safari) do not activate the polyfill; `createHtmlTexture` then uses its
-  built-in SVG fallback or you can branch on `isHtmlInCanvasSupported(engine)`.
+- `@underglass/html-in-canvas-polyfill` (`1.0+`) is SSR-safe to import in Node and works across
+  Chromium, WebKit (Safari), and Firefox (using `Element.moveBefore` where available to preserve
+  focus and animations). It supports SVG drawables, open shadow roots (`adoptedStyleSheets`),
+  incremental snapshots, and optional worker transfer via
+  `@underglass/html-in-canvas-polyfill/messaging` + `/worker`. Without the polyfill on a
+  non-native browser, `createHtmlTexture` falls back to its built-in SVG snapshot (or branch on
+  `isHtmlInCanvasSupported(engine)`).
 - On the polyfill path, prefer compact, flat DOM subtrees and call `requestHtmlTextureUpdate`
   only when visible state changes, because CSS snapshot capture is more expensive than native
   compositor rasterization.

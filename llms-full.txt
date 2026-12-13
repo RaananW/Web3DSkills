@@ -803,6 +803,10 @@ and a live projected HTML hotspot pin.
 
 ## HTML-in-Canvas: Live HTML on 3D Surfaces
 
+> **Preview stability:** This skill tracks the evolving WICG HTML-in-Canvas browser API (alongside
+> the stable `@underglass/html-in-canvas-polyfill` `1.0.x`). Its browser-level guidance may be
+> updated in minor releases as the browser specification stabilizes.
+
 The **WICG HTML-in-Canvas** standard lets the browser rasterize real, CSS-styled DOM subtrees
 directly into a WebGPU texture—preserving Flexbox, Grid, complex typography, international text
 shaping, SVG, and CSS variables without hand-drawing text on a 2D `<canvas>`.
@@ -961,11 +965,11 @@ export async function mountHtmlScreen(canvas: HTMLCanvasElement, panelEl: HTMLEl
 - `srgb` (default `true`): keep `true` for UI color accuracy; Lite samples sRGB textures linearly
   for physically based lighting and tone mapping.
 
-### 4. Polyfill support for older Chrome/Edge
+### 4. Polyfill support for browsers without native HTML-in-Canvas
 
-For live, continuously updated HTML textures on Chromium browsers that have WebGPU and
-`Element.moveBefore` but do not yet expose native HTML-in-Canvas, install
-`@underglass/html-in-canvas-polyfill` **before** calling `createHtmlTexture`:
+For live, continuously updated HTML textures on WebGPU browsers that do not yet expose native
+HTML-in-Canvas, install `@underglass/html-in-canvas-polyfill` (`1.0+`) **before** calling
+`createHtmlTexture`:
 
 ```ts
 import { getStatus, hasNativeSupport, install, uninstall } from "@underglass/html-in-canvas-polyfill";
@@ -990,9 +994,13 @@ export function ensureHtmlInCanvas(): { native: boolean; polyfilled: boolean; cl
   (returning `{ native: true, polyfilled: false }`), so calling it directly never overrides the
   browser's native path. Avoid calling `getStatus()` without first calling `install()` — an
   uninitialized `getStatus()` returns `{ native: false, polyfilled: false }` even on native Chrome.
-- The polyfill requires WebGPU and `Element.moveBefore` (older Chrome/Edge). Browsers without
-  `moveBefore` (such as Safari) do not activate the polyfill; `createHtmlTexture` then uses its
-  built-in SVG fallback or you can branch on `isHtmlInCanvasSupported(engine)`.
+- `@underglass/html-in-canvas-polyfill` (`1.0+`) is SSR-safe to import in Node and works across
+  Chromium, WebKit (Safari), and Firefox (using `Element.moveBefore` where available to preserve
+  focus and animations). It supports SVG drawables, open shadow roots (`adoptedStyleSheets`),
+  incremental snapshots, and optional worker transfer via
+  `@underglass/html-in-canvas-polyfill/messaging` + `/worker`. Without the polyfill on a
+  non-native browser, `createHtmlTexture` falls back to its built-in SVG snapshot (or branch on
+  `isHtmlInCanvasSupported(engine)`).
 - On the polyfill path, prefer compact, flat DOM subtrees and call `requestHtmlTextureUpdate`
   only when visible state changes, because CSS snapshot capture is more expensive than native
   compositor rasterization.
@@ -1403,6 +1411,10 @@ distributed over the sphere, and smooth great-circle flights between landmarks.
 
 ## GPU-Presented Web UI & HTML-in-Canvas Transitions with Underglass
 
+> **Preview stability:** This skill tracks pre-1.0 upstream Underglass APIs (`@underglass/*`
+> `0.9.x`) and the evolving WICG HTML-in-Canvas standard (`@underglass/html-in-canvas-polyfill` is
+> stable `1.0.x`). Its API guidance may be updated in minor releases as Underglass reaches `1.0`.
+
 **Underglass is the default framework for HTML-in-Canvas (HIC).** It presents your real React, Vue,
 or plain-DOM interface through a WebGPU canvas powered by `@babylonjs/lite` and the WICG
 **HTML-in-Canvas** API. There is no second UI tree and no cloned controls: native focus, typing,
@@ -1441,7 +1453,7 @@ the GPU handles composition, coordinated transitions (`transition`, `transitionG
 - **Plain DOM / custom framework:** `@underglass/core`
 - **Strata 3D design-language components:** `@underglass/ui` (57 tactile 3D components on top of
   `@underglass/react` with `relief`, `objects`, and `instrument` materials)
-- **Optional polyfill for older Chrome/Edge:** `@underglass/html-in-canvas-polyfill`
+- **Optional HTML-in-Canvas polyfill (`1.0+`, SSR-safe):** `@underglass/html-in-canvas-polyfill`
 
 ### 4. Mount an interactive app
 
@@ -1617,6 +1629,11 @@ export async function startDomApp(stage: HTMLElement): Promise<{
 }
 ```
 
+`controller.enable()` resolves to `controller.state()` (an inline snapshot where
+`mode: "gpu" | "dom" | "admitting" | "disposed"`, plus `reason` and `htmlInCanvas`); infer its type
+or use `Awaited<ReturnType<CanvasController["enable"]>>` — there is no separate named outcome type
+exported from `@underglass/core`.
+
 ### 5. Motion, 3D tilt, and presence
 
 Underglass computes one canonical transform matrix per layer and drives GPU sampling, browser
@@ -1648,8 +1665,12 @@ permanently relight interactive controls without breaking legibility).
 
 #### Built-in and custom WGSL effects (`setEffects`)
 
-- **Built-in kinds:** `"ripple"` (`amplitude`: `0..12`), `"chromatic"` (`displacement`: `0..12`),
-  and `"dissolve"` (`amount`: `0..1`, `speed`: `0..4`).
+- **Built-in kinds:** pass values inside `parameters` alongside the required `EffectPolicy` fields
+  (`bounds`, `interaction`, `media`, `fallback`, `time: { seconds: 0, playing: true }`) —
+  `{ kind: "ripple", parameters: { amplitude: 6 }, ... }` (`0..12`),
+  `{ kind: "chromatic", parameters: { displacement: 4 }, ... }` (`0..12`), and
+  `{ kind: "dissolve", parameters: { amount: 0.4, speed: 1 }, ... }` (`amount: 0..1`,
+  `speed: 0..4`).
 - **Chain rules:** 1–3 effects per layer; sampling/displacement effects must come before color
   effects.
 - **Interaction safety:** continuous effects require a `decorative: true` layer
@@ -1746,8 +1767,11 @@ export function installPolyfillIfNeeded(): {
 
 - Always surface polyfill mode in diagnostics/UI when active (`status.polyfilled`) so users and
   engineers know native capture is not in use.
-- Browsers without `Element.moveBefore` (such as Safari) cannot activate the polyfill; Underglass
-  cleanly keeps the app in ordinary DOM with full interactivity.
+- `@underglass/html-in-canvas-polyfill` (`1.0+`) itself runs across Chromium, WebKit, and Firefox
+  and is SSR-safe to import in Node, but `@underglass/core` requires both WebGPU and
+  `Element.moveBefore` to move the live framework root without losing React/Vue state. Browsers
+  without `Element.moveBefore` (such as Safari) stay cleanly in ordinary DOM with full
+  interactivity.
 
 ### 8. Key rules to avoid fallback
 
