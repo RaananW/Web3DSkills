@@ -11,7 +11,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as defined in
 ### Added
 - External-contributor CI pipelines and guardrails:
   - PR `packages` (build + pack + offline `pnpm smoke:published --local --skip-registry`), `showcase`
-    (`pnpm build:showcase`), and `compat` (Node 20 Linux + Node 24 Windows `pnpm test`) jobs plus
+    (`pnpm build:showcase`), and `compat` (Node 22 Linux + Node 24 Windows `pnpm test`) jobs plus
     PR concurrency cancellation in `.github/workflows/ci.yml`.
   - `.github/workflows/security.yml` running `actions/dependency-review-action@v5` on PRs and
     CodeQL (`javascript-typescript`) on push, PRs, and weekly schedule.

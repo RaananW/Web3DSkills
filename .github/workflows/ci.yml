@@ -58,13 +58,13 @@ jobs:
       - run: pnpm build:showcase
 
   compat:
-    # Verify minimum supported Node (20) and Windows path handling across CLI, MCP, and shared tests.
+    # Verify minimum workspace Node LTS (22, required by pnpm 11) and Windows path handling.
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
-            node: 20
+            node: 22
           - os: windows-latest
             node: 24
     runs-on: ${{ matrix.os }}
