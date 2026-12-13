@@ -152,7 +152,12 @@ export const material = createShaderMaterial({
     }, 60_000);
 });
 
-describe.each(["dawn", "naga"] as const)("validate_wgsl (%s)", (backend) => {
+// `naga-wasm` is an optional fallback whose package.json declares `engines.node >= 24.12`, so
+// package managers skip installing it on older Node versions (Dawn still runs on Node 22).
+const [nodeMajor, nodeMinor] = process.versions.node.split(".").map(Number);
+const wgslBackends: readonly ("dawn" | "naga")[] = nodeMajor! > 24 || (nodeMajor === 24 && nodeMinor! >= 12) ? ["dawn", "naga"] : ["dawn"];
+
+describe.each(wgslBackends)("validate_wgsl (%s)", (backend) => {
     let c: Client;
     beforeAll(async () => {
         c = await connect(join(bundleRoot, ".cache", "mcp-test-project"), { wgslBackend: backend });
