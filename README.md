@@ -8,9 +8,10 @@ GPU-presented HTML, React, and Vue interfaces.
 
 Skills are organized into three layers:
 
-- **Web 3D experience skills (`web-3d-*`)** — engine-abstract patterns for embedding 3D in SPAs,
-  responsive cameras and controls, visual polish and lighting, large worlds and crowds, live
-  HTML-in-Canvas textures on 3D surfaces, and GPU-presented DOM/React UIs with Underglass.
+- **Web 3D experience skills (`web-3d-*`)** — engine-abstract patterns for 3D website headers and
+  hero backgrounds, embedding 3D in SPAs, responsive cameras and controls, visual polish and
+  special effects, large worlds and crowds, live HTML-in-Canvas textures on 3D surfaces, and
+  GPU-presented DOM/React UIs with Underglass.
 - **Babylon Lite skills (`lite-*`)** — deep guides and generated API reference for the WebGPU-only,
   tree-shakable default engine.
 - **Babylon.js skills (`babylonjs-*`)** — deep guides for WebGL fallback, existing Babylon.js apps,
@@ -29,6 +30,7 @@ skills, and MCP tools used to generate it):
 
 | Example | Skills demonstrated | Model | Source |
 |---|---|---|---|
+| [3D Website Hero Header](https://raananw.github.io/Web3DSkills/hero-header/) | `web-3d-website-backgrounds`, `web-3d-visual-polish`, `lite-lights-shadows`, `lite-postprocess` | Gemini 4 Neon | [`examples/showcase/hero-header`](examples/showcase/hero-header) |
 | [Visual Polish Studio](https://raananw.github.io/Web3DSkills/studio/) | `web-3d-visual-polish`, `web-3d-controls-and-cameras`, `lite-lights-shadows` | Gemini 4 Neon | [`examples/showcase/studio`](examples/showcase/studio) |
 | [WebGPU Compute Wave Field](https://raananw.github.io/Web3DSkills/compute/) | `lite-compute`, `lite-wgsl-shaders`, `lite-performance` (+ `validate_wgsl` MCP) | Gemini 4 Neon | [`examples/showcase/compute`](examples/showcase/compute) |
 | [HTML-in-Canvas 3D Orbital Console](https://raananw.github.io/Web3DSkills/html-in-canvas/) | `web-3d-html-in-canvas`, `lite-lights-shadows`, `web-3d-visual-polish` | GPT-5.6 Sol | [`examples/showcase/html-in-canvas`](examples/showcase/html-in-canvas) |
@@ -43,14 +45,15 @@ Run locally with `pnpm --filter @web3d-skills/showcase dev`.
 <!-- skills:start -->
 | Skill | Engine | Use when |
 |---|---|---|
-| [`babylon-core-rules`](skills/babylon-core-rules/SKILL.md) | Lite + Babylon.js | Writing, reviewing, porting or planning browser 3D graphics, games, visualizations, model viewers, GPU particles, custom shaders or compute shaders, even if the user does not mention Babylon. |
+| [`babylon-core-rules`](skills/babylon-core-rules/SKILL.md) | Lite + Babylon.js | Writing, reviewing, porting or planning browser 3D graphics, 3D website headers or hero backgrounds, landing pages, lighting and shadows, visual special effects, games, visualizations, model viewers, GPU particles, custom shaders or compute shaders, even if the user does not mention Babylon. |
 | [`choose-babylon-engine`](skills/choose-babylon-engine/SKILL.md) | Lite + Babylon.js | Starting a new 3D/WebGPU project, when a requested feature might be missing in Babylon Lite, when WebGL or older-browser support comes up, or when asked whether to migrate between Babylon.js and Babylon Lite. |
 | [`web-3d-app-integration`](skills/web-3d-app-integration/SKILL.md) | Lite + Babylon.js | Adding a 3D viewer or canvas to a SPA or marketing page, fixing React StrictMode double-mount leaks, adding loading/fallback UX, pausing off-screen rendering, or optimizing mobile battery and memory. |
 | [`web-3d-controls-and-cameras`](skills/web-3d-controls-and-cameras/SKILL.md) | Lite + Babylon.js | Building a 3D product viewer, walkthrough, game controller, hotspot camera tour, or fixing awkward camera feel, clipping under the floor, or input leaks. |
 | [`web-3d-html-in-canvas`](skills/web-3d-html-in-canvas/SKILL.md) | Lite + Babylon.js | Putting real HTML dashboards, typography, forms, SVG, or rich UI panels onto 3D screens, monitors, cards, or curved meshes in a web 3D scene, or when deciding between HTML-in-Canvas textures, Underglass GPU-presented UIs, and plain DOM overlays. |
 | [`web-3d-large-worlds-and-crowds`](skills/web-3d-large-worlds-and-crowds/SKILL.md) | Lite + Babylon.js | Building a 3D map, globe, digital twin, open world, stadium or city crowd, or walkthrough of a real-world 3D scan, or when objects jitter far from the origin or many animated characters tank FPS. |
 | [`web-3d-underglass-ui`](skills/web-3d-underglass-ui/SKILL.md) | Lite + Babylon.js | Building shader-driven or 3D-tilted interactive web UIs, GPU-accelerated React/Vue apps, or custom WGSL effects over real HTML controls. |
-| [`web-3d-visual-polish`](skills/web-3d-visual-polish/SKILL.md) | Lite + Babylon.js | A 3D scene looks plastic, flat, washed out or floating, when adding atmospheric fog, sunlight shafts, floor reflections or live screens/video, or when elevating a working 3D prototype to production visual quality. |
+| [`web-3d-visual-polish`](skills/web-3d-visual-polish/SKILL.md) | Lite + Babylon.js | A 3D scene looks plastic, flat, washed out or floating, when adding special effects, glass/crystal/holographic materials, atmospheric fog, sunlight shafts, floor reflections or live screens/video, or when elevating a working 3D prototype or website header to production visual quality. |
+| [`web-3d-website-backgrounds`](skills/web-3d-website-backgrounds/SKILL.md) | Lite + Babylon.js | Building a 3D website header or hero background, placing a 3D product or sculpture directly over HTML/CSS with real shadows on the page, animating a 3D scene on scroll, rendering a fullscreen WGSL aurora/gradient backdrop, or putting multiple 3D canvases on one page without exhausting WebGPU/WebGL contexts. |
 | [`lite-animation`](skills/lite-animation/SKILL.md) | Babylon Lite | Playing imported clips, animating object properties, synchronizing animation to the scene loop, blending character motion, posing bones, or driving facial and shape-key morphs. |
 | [`lite-api-reference`](skills/lite-api-reference/SKILL.md) | Babylon Lite | You need to confirm that a Babylon Lite function or option exists, look up its parameters, find the Lite equivalent of a Babylon.js API, or check what a module (camera, material, compute, physics, xr, ...) provides before writing Lite code. |
 | [`lite-asset-loading`](skills/lite-asset-loading/SKILL.md) | Babylon Lite | Importing models, drag-and-drop files, configuring Draco or meshopt, adding an environment, streaming splats or huge static meshes, disposing USD resources, or downloading a Lite scene as GLB. |
@@ -61,7 +64,7 @@ Run locally with `pnpm --filter @web3d-skills/showcase dev`.
 | [`lite-flow-graph`](skills/lite-flow-graph/SKILL.md) | Babylon Lite | Loading an interactive glTF or GLB, running an editor-authored graph, driving scene behavior from a data-defined node graph, sending events into or out of a graph, or porting Babylon.js FlowGraph and FlowGraphCoordinator code to Lite. |
 | [`lite-getting-started`](skills/lite-getting-started/SKILL.md) | Babylon Lite | Creating a new Babylon Lite project or scene, adding Lite to an existing web app, debugging a Lite scene that renders nothing, or converting a Babylon.js "hello world" to Lite. |
 | [`lite-headless`](skills/lite-headless/SKILL.md) | Babylon Lite | Simulating in Node, Deno, workers or CI, testing scene logic deterministically, or running physics without rendering. |
-| [`lite-lights-shadows`](skills/lite-lights-shadows/SKILL.md) | Babylon Lite | Choosing a light type, limiting light influence, preparing area lights, configuring shadow maps, fixing missing shadows, or replacing Babylon.js Light and ShadowGenerator patterns. |
+| [`lite-lights-shadows`](skills/lite-lights-shadows/SKILL.md) | Babylon Lite | Choosing a light type, lighting a product or website hero, limiting light influence, preparing area lights, configuring shadow maps, casting shadows onto a transparent webpage canvas, fixing missing shadows, or replacing Babylon.js Light, ShadowOnlyMaterial, and ShadowGenerator patterns. |
 | [`lite-materials`](skills/lite-materials/SKILL.md) | Babylon Lite | Styling Lite meshes, loading or generating textures, matching glTF materials, adding glass or coated surfaces, or changing material state at runtime. |
 | [`lite-navigation`](skills/lite-navigation/SKILL.md) | Babylon Lite | Adding AI pathfinding, walkable surfaces, crowd agents, obstacle avoidance, server-side route queries, or baked navigation assets. |
 | [`lite-particles`](skills/lite-particles/SKILL.md) | Babylon Lite | Adding fire, smoke, sparks, fountains, trails, explosions or other particle systems to a Lite scene, porting a Babylon.js ParticleSystem or Node Particle snippet, or rendering particles in a pure 2D Lite renderer. |
@@ -70,7 +73,7 @@ Run locally with `pnpm --filter @web3d-skills/showcase dev`.
 | [`lite-port-from-babylonjs`](skills/lite-port-from-babylonjs/SKILL.md) | Babylon Lite | Migrating Babylon.js code to Lite, converting a Babylon.js playground or sample, translating Babylon.js classes into Lite factory functions, or checking whether a Babylon.js project can move to Lite. |
 | [`lite-port-from-threejs`](skills/lite-port-from-threejs/SKILL.md) | Babylon Lite | Migrating a three.js app, example or snippet to Babylon Lite, replacing three.js in a project, or translating three.js classes and GLSL shaders into Lite equivalents. |
 | [`lite-port-shadertoy`](skills/lite-port-shadertoy/SKILL.md) | Babylon Lite | Converting a GLSL fragment shader, Shadertoy or GLSL Sandbox effect, or a fullscreen procedural background to WebGPU, or when a GLSL shader produces errors or an upside-down image after conversion to WGSL. |
-| [`lite-postprocess`](skills/lite-postprocess/SKILL.md) | Babylon Lite | Rendering a scene through an offscreen target, chaining image effects, adding antialiasing or ambient occlusion, or drawing a procedural fullscreen WGSL effect without scene geometry. |
+| [`lite-postprocess`](skills/lite-postprocess/SKILL.md) | Babylon Lite | Rendering a scene through an offscreen target, chaining image effects, adding antialiasing, ambient occlusion, neon/emissive glow, or lens aberration, or drawing a procedural fullscreen WGSL effect or website header backdrop without scene geometry. |
 | [`lite-scene-composition`](skills/lite-scene-composition/SKILL.md) | Babylon Lite | Arranging a scene graph, creating geometry, switching camera projection, selecting meshes from pointer input, or replacing Babylon.js MeshBuilder, TransformNode, camera, visibility, or Scene.pick idioms. |
 | [`lite-testing`](skills/lite-testing/SKILL.md) | Babylon Lite | Adding automated tests for Lite scene logic, physics, rendering, visual regressions or WebGPU failures. |
 | [`lite-ui-and-overlays`](skills/lite-ui-and-overlays/SKILL.md) | Babylon Lite | Building menus, buttons, health bars, name tags, tooltips, score text, 2D sprite games, move/rotate/scale handles, or accessible descriptions for a Lite scene, or when porting Babylon.js GUI, SpriteManager or GizmoManager code. |
@@ -87,6 +90,7 @@ Run locally with `pnpm --filter @web3d-skills/showcase dev`.
 | [`babylonjs-particles`](skills/babylonjs-particles/SKILL.md) | Babylon.js | Adding fire, smoke, sparks, trails, explosions, or large GPU particle clouds to a Babylon.js scene, when GPU particles fail to render with deep imports, or when loading a Node Particle Editor graph in Babylon.js. |
 | [`babylonjs-performance`](skills/babylonjs-performance/SKILL.md) | Babylon.js | A Babylon.js scene has low FPS, too many draw calls, many copies of one object, slow startup or a large bundle, or when tuning a Babylon.js WebGPU or WebGL app for production. |
 | [`babylonjs-physics`](skills/babylonjs-physics/SKILL.md) | Babylon.js | Adding gravity, rigid bodies, collisions, trigger volumes, joints, raycasts, or physical characters to a Babylon.js scene, when scene.enablePhysics is missing with deep imports, or when animated or teleported bodies stop moving in Physics V2. |
+| [`babylonjs-postprocess`](skills/babylonjs-postprocess/SKILL.md) | Babylon.js | Adding bloom, emissive glow, hover/selection outlines, ambient occlusion, depth of field, or cinematic color grading to a Babylon.js WebGPU or WebGL2 scene, or when HighlightLayer renders nothing because stencil is missing. |
 | [`babylonjs-shaders-and-compute`](skills/babylonjs-shaders-and-compute/SKILL.md) | Babylon.js | A Babylon.js project needs a custom shader or material, a shader that works on both WebGPU and WebGL, code injected into a built-in material, a Node Material Editor graph, GPU compute or a custom fullscreen effect. |
 | [`babylonjs-xr`](skills/babylonjs-xr/SKILL.md) | Babylon.js | Adding immersive-vr or immersive-ar to a Babylon.js scene, targeting current WebXR headsets, placing AR content, handling XR controllers or testing XR without hardware. |
 <!-- skills:end -->

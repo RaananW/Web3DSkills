@@ -12,6 +12,7 @@
   },
   "include": [
     "shared/**/*.ts",
+    "hero-header/**/*.ts",
     "studio/**/*.ts",
     "compute/**/*.ts",
     "html-in-canvas/**/*.ts",

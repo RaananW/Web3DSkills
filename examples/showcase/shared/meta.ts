@@ -1,5 +1,12 @@
 export interface ExampleMeta {
-    id: "studio" | "compute" | "html-in-canvas" | "underglass" | "physics-forge" | "indirect-swarm";
+    id:
+        | "studio"
+        | "compute"
+        | "html-in-canvas"
+        | "underglass"
+        | "physics-forge"
+        | "indirect-swarm"
+        | "hero-header";
     title: string;
     model: string;
     modelId: string;
@@ -119,6 +126,25 @@ export const EXAMPLES: Record<ExampleMeta["id"], ExampleMeta> = {
         prompt: "Build a real-time WebGPU particle reactor that simulates 16,384 orbiting plasma sparks completely on the GPU around a glowing obsidian core and rotating containment ring. In a compute pass each frame, cull particles against a live containment gate radius, stream-compact the survivors into a dense GPU buffer while atomically updating indirect draw arguments, and render them in a single GPU-driven indirect instanced pass as camera-facing velocity-stretched additive streaks that depth-test against the 3D core and pass through HDR bloom—with live sliders for gate radius, swirl speed, turbulence, three plasma palettes, and a live readout of how many instances the GPU drew.",
         sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/indirect-swarm",
         path: "./indirect-swarm/",
+    },
+    "hero-header": {
+        id: "hero-header",
+        title: "3D Website Hero Header",
+        model: "Gemini 4 Neon",
+        modelId: "gemini-4-neon",
+        engine: "Babylon Lite 1.44.0 (Transparent Canvas + setShadowOnly + WGSL EffectRenderer)",
+        skills: [
+            "babylon-core-rules",
+            "web-3d-website-backgrounds",
+            "web-3d-visual-polish",
+            "lite-lights-shadows",
+            "lite-postprocess",
+            "web-3d-app-integration",
+        ],
+        mcpTools: ["get_babylon_lite_api", "validate_wgsl"],
+        prompt: "Add a 3D background to my website's hero header with two live modes: (1) a floating iridescent clearcoat sculpture with orbiting brushed-metal rings composited transparently over the webpage's own CSS background (supporting both Light and Dark site themes) while casting a soft real-time shadow onto the page via an invisible shadow catcher, lit with studio IBL and a rectangular softbox light, and (2) a zero-geometry fullscreen WGSL aurora shader backdrop with cursor-reactive ripples. Keep native page scrolling and text selection working with pointer-events: none, animate the 3D hero smoothly on scroll and mouse parallax, pause automatically via IntersectionObserver when scrolled off-screen, and honor prefers-reduced-motion.",
+        sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/hero-header",
+        path: "./hero-header/",
     },
 };
 

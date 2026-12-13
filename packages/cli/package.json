@@ -1,6 +1,6 @@
 {
   "name": "web3d-skills",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Install Web3D Agent Skills (engine-abstract 3D experiences, Babylon Lite, Babylon.js, HTML-in-Canvas and Underglass) into the skill folders of Copilot, Claude Code, Codex, Cursor, Gemini CLI and other Agent Skills tools.",
   "type": "module",
   "license": "Apache-2.0",

@@ -1,11 +1,11 @@
 ---
 name: lite-postprocess
-description: Build Babylon Lite fullscreen effects and frame-graph post-processing with bloom, depth of field, TAA, SSAO, glow, custom passes, EffectWrapper, and EffectRenderer. Use when rendering a scene through an offscreen target, chaining image effects, adding antialiasing or ambient occlusion, or drawing a procedural fullscreen WGSL effect without scene geometry.
+description: Build Babylon Lite fullscreen effects and frame-graph post-processing with bloom, selective emissive glow, chromatic aberration, depth of field, TAA, SMAA, SSAO, custom passes, EffectWrapper, and EffectRenderer. Use when rendering a scene through an offscreen target, chaining image effects, adding antialiasing, ambient occlusion, neon/emissive glow, or lens aberration, or drawing a procedural fullscreen WGSL effect or website header backdrop without scene geometry.
 license: Apache-2.0
 metadata:
   engine: lite
-  babylon-lite: ">=1.43.0 <1.45.0"
-  last-verified: "2026-12-09"
+  babylon-lite: ">=1.44.0 <1.45.0"
+  last-verified: "2026-12-10"
 ---
 
 # Post-processing in Babylon Lite
@@ -98,6 +98,8 @@ For HDR additive scenes (bright emissive cores, glowing sparks, or HDR shaders) 
 - `createSmaaPostProcessTask`: run morphological antialiasing near the end of the chain.
 - `createGlowPostProcessTask`: render selected meshes' emissive contribution, blur it, and add it to
   a borrowed color destination.
+- `createChromaticAberrationPostProcessTask`: add radial or directional RGB lens fringing
+  (`aberrationAmount`, `radialIntensity`, `direction`, `centerPosition`).
 - Bloom and glow pick up bright and emissive surfaces. Set a PBR material's emissive color with
   `setPbrEmissive(material, [r, g, b])`; `createPbrMaterial` has no `emissiveFactor` option.
 - `createSceneSsaoPipeline` + `attachSceneSsaoPipeline`: use the high-level scene-output ambient
@@ -108,6 +110,71 @@ For HDR additive scenes (bright emissive cores, glowing sparks, or HDR shaders) 
 
 Depth of field, SSAO, contact shadows, and screen-space global illumination need the corresponding
 depth or geometry inputs. Create those producers first and schedule them before the effect.
+
+### Selective glow and chromatic aberration
+
+Chain `createGlowPostProcessTask` directly onto the offscreen scene render target (glow composites
+additively onto its borrowed `targetTexture`), then finish with
+`createChromaticAberrationPostProcessTask` to present to `engine.scRT`:
+
+```ts
+import {
+    addTask,
+    addTaskAtStart,
+    createChromaticAberrationPostProcessTask,
+    createGlowPostProcessTask,
+    createRenderTarget,
+    createRenderTask,
+    type EngineContext,
+    type Mesh,
+    type SceneContext,
+} from "@babylonjs/lite";
+
+export function addGlowAndChromaticAberration(
+    engine: EngineContext,
+    scene: SceneContext,
+    glowMeshes: readonly Mesh[],
+) {
+    const sceneColor = createRenderTarget({
+        lbl: "scene-color",
+        format: engine.format,
+        dFormat: "depth24plus-stencil8",
+        samples: 1,
+        size: engine,
+    });
+    const render = createRenderTask(
+        { name: "scene-render", rt: sceneColor, clrColor: scene.clearColor, clr: true },
+        engine,
+        scene,
+    );
+    const glow = createGlowPostProcessTask(
+        {
+            name: "selective-glow",
+            targetTexture: sceneColor,
+            meshes: glowMeshes,
+            intensity: 0.85,
+            blurKernelSize: 48,
+        },
+        engine,
+        scene,
+    );
+    const ca = createChromaticAberrationPostProcessTask(
+        {
+            name: "lens-ca",
+            sourceTexture: sceneColor,
+            targetTexture: engine.scRT,
+            aberrationAmount: 10,
+            radialIntensity: 0.65,
+        },
+        engine,
+        scene,
+    );
+    addTaskAtStart(scene, render);
+    addTask(scene, glow);
+    addTask(scene, ca);
+    return { glow, ca };
+}
+```
 
 ## Write a custom post-process
 

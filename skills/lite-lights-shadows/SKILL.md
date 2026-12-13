@@ -1,11 +1,11 @@
 ---
 name: lite-lights-shadows
-description: Light Babylon Lite scenes with hemispheric, directional, point, spot, clustered, and rectangular area lights, then add PCF, CSM, or ESM shadows with explicit casters and receivers. Use when choosing a light type, limiting light influence, preparing area lights, configuring shadow maps, fixing missing shadows, or replacing Babylon.js Light and ShadowGenerator patterns.
+description: Light Babylon Lite scenes with hemispheric, directional, point, spot, clustered, and rectangular area lights (including studio 3-point and softbox setups), then add PCF, CSM, or ESM shadows and invisible shadow catchers (setShadowOnly) with explicit casters and receivers. Use when choosing a light type, lighting a product or website hero, limiting light influence, preparing area lights, configuring shadow maps, casting shadows onto a transparent webpage canvas, fixing missing shadows, or replacing Babylon.js Light, ShadowOnlyMaterial, and ShadowGenerator patterns.
 license: Apache-2.0
 metadata:
   engine: lite
-  babylon-lite: ">=1.43.0 <1.45.0"
-  last-verified: "2026-12-09"
+  babylon-lite: ">=1.44.0 <1.45.0"
+  last-verified: "2026-12-10"
 ---
 
 # Light scenes and cast shadows
@@ -135,12 +135,53 @@ await registerScene(scene);
 ```
 
 Always await `enableRectAreaLights(scene)` before registration. It prepares LTC data and installs
-PBR and Standard material support. Rectangular area lights do not support shadows, and lit Node
-Material graphs are not supported with them.
+PBR and Standard material support. Rectangular area lights do not support shadows, lit Node
+Material graphs are not supported with them, and **layered PBR extensions (`clearcoat`, `sheen`,
+`anisotropy`, `subsurface`, `iridescence`) are not supported yet with `RectAreaLight`** (error
+`#565`). When a scene uses those layered PBR extensions, either exclude those meshes from the area
+light or light them with directional/spot/point lights plus image-based lighting (IBL).
 
 For image-based emission, load a color texture, pass it through
 `processAreaLightTexture(engine, source)`, assign the processed result to
 `area.emissionTexture`, then enable area lights. Do not assign an ordinary unprocessed texture.
+
+## Studio lighting and invisible shadow catchers (`setShadowOnly`)
+
+For website headers, product viewers, and floating 3D objects over HTML/CSS backgrounds, pair a
+studio 3-point rig (directional key light + soft hemispheric fill + rectangular area softbox rim)
+with an invisible shadow catcher plane using `setShadowOnly`. The catcher stays completely
+transparent everywhere except where a real shadow falls, so the webpage's own CSS background shows
+through:
+
+```ts
+import {
+    addToScene,
+    createGround,
+    createPbrMaterial,
+    setShadowOnly,
+    type EngineContext,
+    type Mesh,
+    type SceneContext,
+} from "@babylonjs/lite";
+
+export function addShadowCatcher(engine: EngineContext, scene: SceneContext): Mesh {
+    const catcher = createGround(engine, { width: 12, height: 12 });
+    const mat = createPbrMaterial({ baseColorFactor: [1, 1, 1, 1] });
+    setShadowOnly(mat, {
+        color: [0.05, 0.08, 0.16],
+        opacity: 0.35,
+        falloff: 0.7,
+    });
+    catcher.material = mat;
+    catcher.receiveShadows = true;
+    addToScene(scene, catcher);
+    return catcher;
+}
+```
+
+Use `alphaMode: "premultiplied"` on `createEngine`, set `scene.clearColor = { r: 0, g: 0, b: 0, a: 0 }`,
+and register with `registerSceneWithShadowSupport(scene)`. See `web-3d-website-backgrounds` for the
+complete transparent-canvas hero pattern.
 
 The complete procedural shadow example is in [assets/main.ts](assets/main.ts).
 

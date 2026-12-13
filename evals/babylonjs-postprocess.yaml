@@ -1,0 +1,38 @@
+skill: babylonjs-postprocess
+cases:
+  - id: default-rendering-pipeline-hdr-bloom
+    prompt: >
+      Add HDR bloom, ACES tone mapping, 4x MSAA, FXAA, and subtle chromatic aberration to a
+      Babylon.js scene (WebGL2 fallback required) using tree-shakable deep imports.
+    expect:
+      engine: babylonjs
+      uses:
+        - DefaultRenderingPipeline
+        - ImageProcessingConfiguration
+  - id: selective-glow-layer
+    prompt: >
+      Make only two chosen emissive accent meshes glow softly in Babylon.js without glowing the
+      rest of the scene.
+    expect:
+      engine: babylonjs
+      uses:
+        - GlowLayer
+  - id: hover-highlight-and-selection-outline
+    prompt: >
+      Add both a soft stencil-based hover rim (HighlightLayer) and a crisp depth-aware selection
+      outline (SelectionOutlineLayer) in Babylon.js, noting the engine option required for
+      HighlightLayer.
+    expect:
+      engine: babylonjs
+      uses:
+        - HighlightLayer
+        - SelectionOutlineLayer
+        - Color3
+  - id: ssao2-ambient-occlusion
+    prompt: >
+      Enable half-resolution screen-space ambient occlusion with full-resolution bilateral blur in
+      Babylon.js using SSAO2RenderingPipeline and guard on support.
+    expect:
+      engine: babylonjs
+      uses:
+        - SSAO2RenderingPipeline

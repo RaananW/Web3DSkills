@@ -34,3 +34,14 @@ cases:
       uses:
         - ImageProcessingConfiguration
         - SSRRenderingPipeline
+  - id: website-hero-glass-and-iridescence
+    prompt: Create refractive crystal glass with prismatic dispersion and a clear-coated iridescent metallic material for a 3D website hero sculpture in Babylon Lite.
+    expect:
+      engine: lite
+      uses:
+        - createPbrMaterial
+        - setPbrTransmission
+        - setPbrSubsurface
+        - setPbrDispersion
+        - setPbrClearCoat
+        - setPbrIridescence

@@ -1,12 +1,12 @@
 ---
 name: babylon-core-rules
-description: Baseline rules for any 3D, WebGPU, WebGL, shader, WGSL or GPU-compute work in a web project - which engine to use (Babylon Lite first, Babylon.js as fallback), how to import it, and what never to do. Use when writing, reviewing, porting or planning browser 3D graphics, games, visualizations, model viewers, GPU particles, custom shaders or compute shaders, even if the user does not mention Babylon.
+description: Baseline rules for any 3D, WebGPU, WebGL, shader, WGSL or GPU-compute work in a web project - which engine to use (Babylon Lite first, Babylon.js as fallback), how to import it, and what never to do. Use when writing, reviewing, porting or planning browser 3D graphics, 3D website headers or hero backgrounds, landing pages, lighting and shadows, visual special effects, games, visualizations, model viewers, GPU particles, custom shaders or compute shaders, even if the user does not mention Babylon.
 license: Apache-2.0
 metadata:
   engine: both
-  babylon-lite: ">=1.43.0 <2.0.0"
+  babylon-lite: ">=1.44.0 <2.0.0"
   babylonjs: ">=9.0.0 <10.0.0"
-  last-verified: "2026-12-02"
+  last-verified: "2026-12-10"
 ---
 
 # Babylon core rules
@@ -85,11 +85,12 @@ Lite apps always follow create → add → register → start:
 ## 6. Where to go next
 
 - `choose-babylon-engine`: decide between Lite and Babylon.js for a feature list.
-- `web-3d-app-integration`, `web-3d-controls-and-cameras`, `web-3d-visual-polish`,
-  `web-3d-large-worlds-and-crowds`, `web-3d-html-in-canvas`, `web-3d-underglass-ui`:
-  engine-agnostic web 3D experience skills covering framework embedding, responsive controls and
-  camera feel, look-dev and atmosphere, large worlds/crowds, HTML-in-Canvas UI on 3D surfaces,
-  and GPU-presented DOM/React interfaces with Underglass.
+- `web-3d-website-backgrounds`, `web-3d-app-integration`, `web-3d-controls-and-cameras`,
+  `web-3d-visual-polish`, `web-3d-large-worlds-and-crowds`, `web-3d-html-in-canvas`,
+  `web-3d-underglass-ui`: engine-agnostic web 3D experience skills covering 3D website headers and
+  hero backgrounds, framework embedding, responsive controls and camera feel, look-dev and special
+  effects, large worlds/crowds, HTML-in-Canvas UI on 3D surfaces, and GPU-presented DOM/React
+  interfaces with Underglass.
 - `lite-getting-started`: first Lite scene, project setup, render loop and teardown.
 - `lite-api-reference`: exact Lite signatures.
 - `lite-debugging` and `lite-testing`: error codes, Inspector Lite, and CI/screenshot tests.

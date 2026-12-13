@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>3D Website Hero Header — Web3DSkills Showcase</title>
+        <link rel="stylesheet" href="../shared/showcase.css" />
+        <style>
+            :root {
+                --page-bg: #f6f4ef;
+                --page-bg-accent: radial-gradient(
+                        920px 560px at 74% 38%,
+                        rgba(56, 189, 248, 0.16),
+                        transparent 62%
+                    ),
+                    radial-gradient(640px 440px at 18% 12%, rgba(251, 191, 36, 0.12), transparent 60%);
+                --page-surface: rgba(255, 255, 255, 0.82);
+                --page-surface-solid: #ffffff;
+                --page-text: #0f172a;
+                --page-muted: #475569;
+                --page-border: rgba(15, 23, 42, 0.12);
+                --page-nav-bg: rgba(246, 244, 239, 0.82);
+                --page-accent: #0284c7;
+                --page-accent-strong: #0f172a;
+                --hero-scrim: linear-gradient(
+                    96deg,
+                    rgba(246, 244, 239, 0.88) 0%,
+                    rgba(246, 244, 239, 0.62) 44%,
+                    rgba(246, 244, 239, 0.04) 76%
+                );
+            }
+
+            html[data-theme="dark"] {
+                --page-bg: #080d1a;
+                --page-bg-accent: radial-gradient(
+                        840px 540px at 74% 42%,
+                        rgba(56, 189, 248, 0.2),
+                        transparent 58%
+                    ),
+                    radial-gradient(620px 420px at 22% 18%, rgba(129, 140, 248, 0.16), transparent 62%);
+                --page-surface: rgba(15, 23, 42, 0.72);
+                --page-surface-solid: #0f172a;
+                --page-text: #f1f5f9;
+                --page-muted: #94a3b8;
+                --page-border: rgba(148, 163, 184, 0.2);
+                --page-nav-bg: rgba(8, 13, 26, 0.82);
+                --page-accent: #38bdf8;
+                --page-accent-strong: #f8fafc;
+                --hero-scrim: linear-gradient(
+                    96deg,
+                    rgba(8, 13, 26, 0.86) 0%,
+                    rgba(8, 13, 26, 0.56) 44%,
+                    rgba(8, 13, 26, 0.08) 78%
+                );
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body.editorial-page {
+                margin: 0;
+                min-height: 100vh;
+                background-color: var(--page-bg);
+                background-image: var(--page-bg-accent);
+                color: var(--page-text);
+                font-family: var(--font);
+                transition: background-color 220ms ease, color 220ms ease;
+            }
+
+            /* Sticky website navigation bar */
+            .site-nav {
+                position: sticky;
+                top: 0;
+                z-index: 30;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 12px 24px;
+                background: var(--page-nav-bg);
+                border-bottom: 1px solid var(--page-border);
+                backdrop-filter: blur(14px);
+            }
+
+            .nav-group {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .brand-mark {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                font-weight: 750;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--page-text);
+                padding: 4px 10px 4px 4px;
+            }
+
+            .brand-dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #0284c7, #818cf8);
+                box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+            }
+
+            .nav-btn {
+                appearance: none;
+                border: 1px solid var(--page-border);
+                background: var(--page-surface);
+                color: var(--page-text);
+                padding: 6px 12px;
+                border-radius: 999px;
+                font-family: var(--font);
+                font-size: 12.5px;
+                font-weight: 560;
+                text-decoration: none;
+                cursor: pointer;
+                transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+            }
+
+            .nav-btn:hover {
+                border-color: var(--page-accent);
+            }
+
+            .nav-btn.active {
+                background: var(--page-accent);
+                border-color: var(--page-accent);
+                color: #ffffff;
+            }
+
+            .status-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 10px;
+                border-radius: 999px;
+                font-family: var(--mono);
+                font-size: 11px;
+                border: 1px solid var(--page-border);
+                background: var(--page-surface);
+                color: var(--page-muted);
+            }
+
+            .status-pill .live-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #10b981;
+            }
+
+            .status-pill.paused .live-dot {
+                background: #f59e0b;
+            }
+
+            /* Hero section with full-bleed 3D background canvas */
+            .hero-header {
+                position: relative;
+                min-height: min(88vh, 820px);
+                display: flex;
+                align-items: center;
+                overflow: hidden;
+                border-bottom: 1px solid var(--page-border);
+            }
+
+            /* pointer-events: none ensures native page scrolling and text selection are never trapped */
+            .hero-canvas-layer {
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                pointer-events: none;
+            }
+
+            .hero-canvas-layer canvas {
+                width: 100%;
+                height: 100%;
+                display: block;
+            }
+
+            .hero-scrim {
+                position: absolute;
+                inset: 0;
+                z-index: 2;
+                pointer-events: none;
+                background: var(--hero-scrim);
+                transition: background 240ms ease;
+            }
+
+            .hero-inner {
+                position: relative;
+                z-index: 3;
+                width: 100%;
+                max-width: 1160px;
+                margin: 0 auto;
+                padding: 56px 28px 64px;
+                display: grid;
+                grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+                align-items: center;
+                gap: 32px;
+            }
+
+            .hero-copy {
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+                max-width: 560px;
+            }
+
+            .hero-kicker {
+                display: inline-flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .kicker-tag {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 11px;
+                border-radius: 999px;
+                font-size: 11.5px;
+                font-weight: 600;
+                letter-spacing: 0.02em;
+                background: var(--page-surface);
+                border: 1px solid var(--page-border);
+                color: var(--page-text);
+                backdrop-filter: blur(10px);
+            }
+
+            .hero-copy h1 {
+                margin: 0;
+                font-size: clamp(36px, 5vw, 58px);
+                line-height: 1.04;
+                letter-spacing: -0.035em;
+                color: var(--page-text);
+            }
+
+            .hero-copy h1 span {
+                background: linear-gradient(120deg, #0284c7, #6366f1 58%, #0d9488);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            html[data-theme="dark"] .hero-copy h1 span {
+                background: linear-gradient(120deg, #38bdf8, #a5b4fc 58%, #34d399);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            .hero-copy p {
+                margin: 0;
+                font-size: 16.5px;
+                line-height: 1.62;
+                color: var(--page-muted);
+            }
+
+            .hero-cta-row {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 12px;
+                margin-top: 4px;
+            }
+
+            .cta-primary {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 12px 20px;
+                border-radius: 12px;
+                border: none;
+                background: var(--page-accent-strong);
+                color: var(--page-bg);
+                font-family: var(--font);
+                font-size: 14px;
+                font-weight: 620;
+                text-decoration: none;
+                cursor: pointer;
+                box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+                transition: transform 140ms ease, opacity 140ms ease;
+            }
+
+            .cta-primary:hover {
+                transform: translateY(-1px);
+                opacity: 0.92;
+            }
+
+            .cta-secondary {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 11px 18px;
+                border-radius: 12px;
+                border: 1px solid var(--page-border);
+                background: var(--page-surface);
+                color: var(--page-text);
+                font-family: var(--font);
+                font-size: 14px;
+                font-weight: 580;
+                cursor: pointer;
+                backdrop-filter: blur(10px);
+                transition: border-color 140ms ease, transform 140ms ease;
+            }
+
+            .cta-secondary:hover {
+                border-color: var(--page-accent);
+                transform: translateY(-1px);
+            }
+
+            /* Mode & theme quick strip inside hero */
+            .hero-telemetry {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                padding-top: 6px;
+            }
+
+            .telemetry-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 10px;
+                border-radius: 10px;
+                background: var(--page-surface);
+                border: 1px solid var(--page-border);
+                font-family: var(--mono);
+                font-size: 11.5px;
+                color: var(--page-muted);
+                backdrop-filter: blur(10px);
+            }
+
+            .telemetry-chip strong {
+                color: var(--page-text);
+                font-weight: 600;
+            }
+
+            .hero-stage-spacer {
+                min-height: 320px;
+                pointer-events: none;
+            }
+
+            /* Below-the-fold editorial sections so visitors can scroll and test choreography + pause */
+            .content-section {
+                max-width: 1160px;
+                margin: 0 auto;
+                padding: 72px 28px;
+            }
+
+            .section-eyebrow {
+                font-family: var(--mono);
+                font-size: 11.5px;
+                font-weight: 650;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--page-accent);
+            }
+
+            .section-heading {
+                margin: 10px 0 12px;
+                font-size: clamp(26px, 3.2vw, 36px);
+                letter-spacing: -0.025em;
+                color: var(--page-text);
+            }
+
+            .section-lead {
+                margin: 0 0 32px;
+                max-width: 680px;
+                font-size: 15.5px;
+                line-height: 1.6;
+                color: var(--page-muted);
+            }
+
+            .feature-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 18px;
+            }
+
+            .feature-card {
+                padding: 22px;
+                border-radius: 16px;
+                background: var(--page-surface);
+                border: 1px solid var(--page-border);
+                backdrop-filter: blur(10px);
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .feature-card h3 {
+                margin: 0;
+                font-size: 16.5px;
+                letter-spacing: -0.015em;
+                color: var(--page-text);
+            }
+
+            .feature-card p {
+                margin: 0;
+                font-size: 13.8px;
+                line-height: 1.58;
+                color: var(--page-muted);
+            }
+
+            .feature-card code {
+                font-family: var(--mono);
+                font-size: 12px;
+                padding: 1px 5px;
+                border-radius: 5px;
+                background: rgba(56, 189, 248, 0.12);
+                color: var(--page-accent);
+            }
+
+            .page-footer {
+                max-width: 1160px;
+                margin: 0 auto;
+                padding: 28px 28px 56px;
+                border-top: 1px solid var(--page-border);
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                font-size: 13px;
+                color: var(--page-muted);
+            }
+
+            .page-footer a {
+                color: var(--page-accent);
+                text-decoration: none;
+            }
+
+            @media (max-width: 860px) {
+                .hero-inner {
+                    grid-template-columns: 1fr;
+                    padding-top: 36px;
+                }
+
+                .hero-stage-spacer {
+                    min-height: 220px;
+                }
+
+                .hero-scrim {
+                    background: linear-gradient(
+                        180deg,
+                        var(--page-bg) 0%,
+                        transparent 75%
+                    );
+                }
+            }
+        </style>
+    </head>
+    <body class="editorial-page">
+        <nav class="site-nav" aria-label="Website header controls">
+            <div class="nav-group">
+                <a class="nav-btn" href="../">← All Examples</a>
+                <span class="brand-mark"><span class="brand-dot"></span>AETHER // STUDIO</span>
+                <span class="status-pill" id="renderStatus">
+                    <span class="live-dot"></span>
+                    <span id="renderStatusText">Hero active</span>
+                </span>
+            </div>
+            <div class="nav-group">
+                <div role="group" aria-label="3D background mode" class="nav-group">
+                    <button type="button" class="nav-btn active" data-mode="sculpture" aria-pressed="true">
+                        Floating 3D + Shadow
+                    </button>
+                    <button type="button" class="nav-btn" data-mode="aurora" aria-pressed="false">
+                        WGSL Aurora Shader
+                    </button>
+                </div>
+                <button type="button" class="nav-btn" id="themeToggle" aria-pressed="false">
+                    Theme: Light
+                </button>
+                <button type="button" class="nav-btn" id="motionToggle" aria-pressed="false">
+                    Motion: On
+                </button>
+                <button type="button" class="nav-btn" data-open-meta>Prompt &amp; Skills</button>
+                <a
+                    class="nav-btn"
+                    href="https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/hero-header"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    View Source ↗
+                </a>
+            </div>
+        </nav>
+
+        <header class="hero-header" id="heroSection">
+            <div class="hero-canvas-layer" aria-hidden="true">
+                <canvas id="heroCanvas"></canvas>
+            </div>
+            <div class="hero-scrim" aria-hidden="true"></div>
+
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <div class="hero-kicker">
+                        <span class="kicker-tag">Babylon Lite · WebGPU</span>
+                        <span class="kicker-tag" id="modeBadge">Transparent Canvas + Shadow Catcher</span>
+                    </div>
+
+                    <h1>
+                        Tactile <span>3D headers</span> that respect the webpage.
+                    </h1>
+
+                    <p>
+                        Float a clearcoat iridescent sculpture directly over your site's own CSS background with a
+                        real-time invisible shadow catcher, or swap to a zero-geometry WGSL aurora shader—while
+                        native scrolling, text selection, light/dark themes, and off-screen battery pausing all keep
+                        working effortlessly.
+                    </p>
+
+                    <div class="hero-cta-row">
+                        <a class="cta-primary" href="#features">Scroll &amp; test choreography ↓</a>
+                        <button type="button" class="cta-secondary" id="quickSwapBtn">
+                            Switch to WGSL Aurora
+                        </button>
+                    </div>
+
+                    <div class="hero-telemetry" aria-live="polite">
+                        <span class="telemetry-chip">Scroll <strong id="scrollOut">0%</strong></span>
+                        <span class="telemetry-chip">Alpha <strong id="alphaOut">premultiplied</strong></span>
+                        <span class="telemetry-chip">Lighting <strong id="lightOut">IBL + 3-Point + PCF</strong></span>
+                    </div>
+                </div>
+
+                <div class="hero-stage-spacer" aria-hidden="true"></div>
+            </div>
+        </header>
+
+        <main>
+            <section class="content-section" id="features">
+                <span class="section-eyebrow">Built from web-3d-website-backgrounds</span>
+                <h2 class="section-heading">Why this 3D header feels native to the web</h2>
+                <p class="section-lead">
+                    Scroll up and down to see the hero sculpture glide and rotate smoothly with damped scroll
+                    progress—then watch the header badge switch to <strong>Paused · Off-screen</strong> the instant
+                    the hero leaves your viewport.
+                </p>
+
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <h3>1. True transparent canvas + shadow catcher</h3>
+                        <p>
+                            <code>createEngine(canvas, { alphaMode: "premultiplied" })</code> and
+                            <code>clearColor.a = 0</code> let your site's CSS background show through. Toggle
+                            <strong>Theme: Light / Dark</strong> in the top bar—the floating 3D sculpture casts a
+                            live PCF shadow onto the page via <code>setShadowOnly</code> with zero visible floor
+                            rectangle.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <h3>2. Zero-geometry WGSL header backdrop</h3>
+                        <p>
+                            When a landing page only needs flowing aurora ribbons or liquid gradients, switch to
+                            <strong>WGSL Aurora Shader</strong>. It runs <code>createEffectWrapper</code> +
+                            <code>createEffectRenderer</code> directly to the swapchain—no scene graph, no meshes,
+                            cursor-reactive ripples, and theme-aware light/dark palettes.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <h3>3. Studio 3-point &amp; optical PBR polish</h3>
+                        <p>
+                            Procedural sky IBL (<code>loadProceduralSkyEnvironment</code>) feeds reflections without
+                            drawing an opaque skybox, paired with a warm key light, cool rim separation,
+                            <code>setPbrClearCoat</code>, and <code>setPbrIridescence</code>.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <h3>4. Scroll ergonomics &amp; battery protection</h3>
+                        <p>
+                            The canvas uses <code>pointer-events: none</code> so vertical page scroll and text
+                            selection are never hijacked. <code>IntersectionObserver</code> calls
+                            <code>stopEngine</code> off-screen, and <code>prefers-reduced-motion</code> (or the
+                            <strong>Motion</strong> toggle) holds a crisp static composition.
+                        </p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="content-section" style="padding-top: 12px">
+                <span class="section-eyebrow">Skills applied</span>
+                <h2 class="section-heading">Drop this pattern into any site with one prompt</h2>
+                <p class="section-lead">
+                    Ask your coding agent for a 3D website header, floating transparent product stage, or scroll-driven
+                    hero section—the skills automatically choose Babylon Lite by default (or Babylon.js when WebGL2
+                    fallback is needed).
+                </p>
+                <div class="skill-chips">
+                    <span class="skill-chip">web-3d-website-backgrounds</span>
+                    <span class="skill-chip">web-3d-visual-polish</span>
+                    <span class="skill-chip">lite-lights-shadows</span>
+                    <span class="skill-chip">lite-postprocess</span>
+                    <span class="skill-chip">web-3d-app-integration</span>
+                </div>
+            </section>
+        </main>
+
+        <footer class="page-footer">
+            <span>Part of the <a href="../">Web3D Skills Live Showcase</a>.</span>
+            <span>Scroll back up to resume the hero canvas automatically.</span>
+        </footer>
+
+        <div id="fallback" class="fallback-overlay" hidden>
+            <div class="fallback-card">
+                <h2 data-fallback-title>WebGPU Required</h2>
+                <p data-fallback-detail>Checking WebGPU availability…</p>
+            </div>
+        </div>
+
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

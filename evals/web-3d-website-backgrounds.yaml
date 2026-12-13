@@ -1,0 +1,51 @@
+skill: web-3d-website-backgrounds
+cases:
+  - id: hero-wgsl-shader-backdrop
+    prompt: >
+      Add an animated 3D aurora shader background behind my website's hero header with zero scene
+      geometry, mouse-reactive ripples, IntersectionObserver pause when scrolled off-screen, and
+      prefers-reduced-motion support in Babylon Lite.
+    expect:
+      engine: lite
+      uses:
+        - createEffectWrapper
+        - createEffectRenderer
+        - registerEffectRenderer
+        - unregisterEffectRenderer
+        - setEffectUniforms
+  - id: transparent-floating-hero-shadow-catcher
+    prompt: >
+      Float a 3D sculpture directly over my website's CSS background in Babylon Lite so both light
+      and dark page themes show through, casting a soft real-time shadow onto the webpage via an
+      invisible shadow catcher, and animate rotation smoothly as the user scrolls past the hero.
+    expect:
+      engine: lite
+      uses:
+        - createEngine
+        - setShadowOnly
+        - createPcfDirectionalShadowGenerator
+        - registerSceneWithShadowSupport
+  - id: multi-canvas-shared-device-lite
+    prompt: >
+      I have a 3D hero header canvas and a second 3D product card canvas further down the same
+      webpage in Babylon Lite. Share a single WebGPU device across both canvases and resize/dispose
+      the second surface cleanly.
+    expect:
+      engine: lite
+      uses:
+        - createEngine
+        - createSurface
+        - createSceneContext
+        - resizeSurface
+        - disposeSurface
+  - id: babylonjs-transparent-shadow-catcher
+    prompt: >
+      Float a 3D product over an HTML/CSS landing page in Babylon.js (WebGL2 fallback needed) with
+      a transparent canvas and an invisible shadow catcher plane.
+    expect:
+      engine: babylonjs
+      uses:
+        - Engine
+        - Color4
+        - ShadowGenerator
+        - ShadowOnlyMaterial

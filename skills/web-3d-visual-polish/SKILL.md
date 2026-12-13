@@ -1,12 +1,12 @@
 ---
 name: web-3d-visual-polish
-description: Make a web 3D scene look deliberate and finished instead of flat default geometry - lighting ratios, color and tone mapping, grounding shadows and ambient occlusion, volumetric fog and dust motes, screen-space reflections, global illumination and contact shadows, and live video or HTML surfaces. Use when a 3D scene looks plastic, flat, washed out or floating, when adding atmospheric fog, sunlight shafts, floor reflections or live screens/video, or when elevating a working 3D prototype to production visual quality.
+description: Make a web 3D scene or website hero look deliberate and finished instead of flat default geometry - lighting ratios, color and tone mapping, grounding shadows and ambient occlusion, volumetric fog and dust motes, screen-space reflections, global illumination and contact shadows, special-effect materials (refractive/dispersive glass, iridescence, clearcoat, emissive glow), and live video or HTML surfaces. Use when a 3D scene looks plastic, flat, washed out or floating, when adding special effects, glass/crystal/holographic materials, atmospheric fog, sunlight shafts, floor reflections or live screens/video, or when elevating a working 3D prototype or website header to production visual quality.
 license: Apache-2.0
 metadata:
   engine: both
   babylon-lite: ">=1.44.0 <1.45.0"
   babylonjs: ">=9.39.0 <9.40.0"
-  last-verified: "2026-12-09"
+  last-verified: "2026-12-10"
 ---
 
 # Visual polish, look-dev, and atmosphere for web 3D
@@ -280,7 +280,71 @@ export function addBabylonSsr(scene: Scene, camera: Camera): SSRRenderingPipelin
 }
 ```
 
-## 5. Live video screens and HTML surfaces in 3D
+## 5. Website special-effect materials (refractive glass, dispersion, iridescence, hover glow)
+
+Modern landing pages and product heroes frequently rely on tactile optical materials rather than
+heavy particle emitters. Combine PBR optical extensions before `registerScene`:
+
+- **Liquid glass / crystal with prismatic dispersion:** combine `setPbrTransmission` (refraction),
+  `setPbrSubsurface` (volume thickness + subtle absorption tint), and `setPbrDispersion` (RGB
+  prismatic edge splitting).
+- **Holographic / pearl-coat metal:** layer `setPbrClearCoat` + `setPbrIridescence` over a dark
+  low-roughness metallic base so grazing angles shift smoothly across cyan, violet, and gold.
+- **Hover micro-interaction:** smoothly ramp `setPbrEmissive(mat, [r, g, b])` on hover/focus (and
+  pair with `createGlowPostProcessTask` or `GlowLayer` for a soft halo).
+
+```ts engine=lite
+import {
+    createPbrMaterial,
+    setPbrClearCoat,
+    setPbrDispersion,
+    setPbrEmissive,
+    setPbrIridescence,
+    setPbrSubsurface,
+    setPbrTransmission,
+    type PbrMaterialProps,
+} from "@babylonjs/lite";
+
+export function createWebsiteHeroMaterials(): {
+    crystalGlass: PbrMaterialProps;
+    iridescentShell: PbrMaterialProps;
+} {
+    const crystalGlass = createPbrMaterial({
+        baseColorFactor: [0.95, 0.98, 1.0, 1],
+        metallicFactor: 0,
+        roughnessFactor: 0.05,
+    });
+    setPbrTransmission(crystalGlass, {
+        intensity: 0.94,
+        indexOfRefraction: 1.52,
+        useThicknessAsDepth: true,
+    });
+    setPbrSubsurface(crystalGlass, {
+        thickness: { min: 0.2, max: 1.4 },
+        tint: { color: [0.84, 0.94, 1.0], atDistance: 3.5 },
+    });
+    setPbrDispersion(crystalGlass, 1.8);
+
+    const iridescentShell = createPbrMaterial({
+        baseColorFactor: [0.12, 0.16, 0.28, 1],
+        metallicFactor: 0.85,
+        roughnessFactor: 0.16,
+    });
+    setPbrClearCoat(iridescentShell, { isEnabled: true, intensity: 1.0, roughness: 0.06 });
+    setPbrIridescence(iridescentShell, {
+        isEnabled: true,
+        intensity: 0.9,
+        indexOfRefraction: 1.35,
+        minimumThickness: 140,
+        maximumThickness: 480,
+    });
+    setPbrEmissive(iridescentShell, [0.06, 0.14, 0.28]);
+
+    return { crystalGlass, iridescentShell };
+}
+```
+
+## 6. Live video screens and HTML surfaces in 3D
 
 In-world monitors, billboards, kiosks, and live UI panels bring a 3D scene to life.
 
@@ -404,8 +468,11 @@ floating dust motes, and contrasting metallic/matte/ceramic PBR materials.
 
 ## Where to go next
 
+- `web-3d-website-backgrounds`: transparent-canvas hero headers, invisible shadow catchers,
+  fullscreen WGSL shader backdrops, and scroll-driven 3D sections.
 - `lite-materials` / `babylonjs-materials-lighting`: PBR extensions (clearcoat, transmission,
   sheen, iridescence) and detailed shadow tuning.
-- `lite-postprocess`: custom frame-graph chains, bloom, depth of field, and TAA.
+- `lite-postprocess` / `babylonjs-postprocess`: custom frame-graph chains, bloom, selective glow,
+  chromatic aberration, depth of field, and TAA.
 - `web-3d-controls-and-cameras`: framing, orbit bounds, and hotspot camera moves for showcasing
   the polished scene.

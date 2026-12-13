@@ -19,6 +19,7 @@ export default defineConfig({
                 underglass: resolve(import.meta.dirname, "underglass/index.html"),
                 physicsForge: resolve(import.meta.dirname, "physics-forge/index.html"),
                 indirectSwarm: resolve(import.meta.dirname, "indirect-swarm/index.html"),
+                heroHeader: resolve(import.meta.dirname, "hero-header/index.html"),
             },
         },
     },

@@ -1,6 +1,7 @@
 import { EXAMPLES, type ExampleMeta } from "./meta.js";
 
 const ORDER: readonly ExampleMeta["id"][] = [
+    "hero-header",
     "studio",
     "compute",
     "html-in-canvas",
@@ -10,47 +11,54 @@ const ORDER: readonly ExampleMeta["id"][] = [
 ];
 
 const VISUAL_META: Record<ExampleMeta["id"], { cls: string; tag: string; summary: string; index: number }> = {
+    "hero-header": {
+        cls: "hero-header",
+        tag: "Website 3D · Transparent + WGSL",
+        summary:
+            "A scrollable editorial landing page featuring a transparent-canvas iridescent hero sculpture casting real PCF shadows onto Light & Dark CSS themes via setShadowOnly, procedural sky IBL and 3-point studio lighting, scroll choreography, IntersectionObserver off-screen pause, and a zero-geometry WGSL aurora backdrop toggle.",
+        index: 1,
+    },
     studio: {
         cls: "studio",
         tag: "Babylon Lite · PBR + Volumetric Fog",
         summary:
             "Procedural sky IBL with live Morning, Golden Hour, and Cobalt Dusk presets, clearcoat and brushed-brass PBR materials, PCF shadows, volumetric fog with sun shafts and dust motes, smooth interruptible hotspot camera moves, and a projected 3D callout pin.",
-        index: 1,
+        index: 2,
     },
     compute: {
         cls: "compute",
         tag: "Babylon Lite · WGSL Compute",
         summary:
             "A 96×96 (9,216-vertex) surface synthesized every frame by a WebGPU compute shader into a GPU storage buffer and drawn in a single call with a custom WGSL shader—analytic normals, Fresnel rim glow, grid contours, and live parameter controls.",
-        index: 2,
+        index: 3,
     },
     "html-in-canvas": {
         cls: "html",
         tag: "HTML-in-Canvas · 3D Surface",
         summary:
             "Real CSS-styled HTML telemetry rendered onto a lit, shadowed 3D console screen in Babylon Lite via createHtmlTexture and @underglass/html-in-canvas-polyfill, with live mode switches, SVG sparkline updates, and automatic native/polyfill/SVG fallback.",
-        index: 3,
+        index: 4,
     },
     underglass: {
         cls: "underglass",
         tag: "Underglass · GPU-Presented UI",
         summary:
             "One live React 19 DOM tree presented through WebGPU with @underglass/react: animated WGSL aurora backdrop, contrast-protected interactive WGSL surface sheen, 3D perspective tilt choreography, native form inputs, NativeOverlay dialog, and automatic plain-DOM fallback.",
-        index: 4,
+        index: 5,
     },
     "physics-forge": {
         cls: "physics-forge",
         tag: "Babylon.js 9 · Havok V2 + Audio V2",
         summary:
             "WebGPU with automatic WebGL2 fallback: Havok Physics V2 dynamic crates & spheres, an oscillating kinematic lift, a trigger scoring ring, an eased animated blast gate, glowing ember particles, and AudioEngineV2 3D spatial sound synthesized in memory.",
-        index: 5,
+        index: 6,
     },
     "indirect-swarm": {
         cls: "indirect-swarm",
         tag: "Babylon Lite · drawIndirect + Bloom",
         summary:
             "16,384 orbital sparks simulated in WebGPU compute, stream-compacted on the GPU against a live containment gate into an indirect draw buffer, rendered via createRenderShader + setRenderDrawIndirect with depth testing and HDR bloom.",
-        index: 6,
+        index: 7,
     },
 };
 

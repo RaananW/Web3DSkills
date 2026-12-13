@@ -10,7 +10,7 @@
 
 # Skill: babylon-core-rules
 
-> Baseline rules for any 3D, WebGPU, WebGL, shader, WGSL or GPU-compute work in a web project - which engine to use (Babylon Lite first, Babylon.js as fallback), how to import it, and what never to do. Use when writing, reviewing, porting or planning browser 3D graphics, games, visualizations, model viewers, GPU particles, custom shaders or compute shaders, even if the user does not mention Babylon.
+> Baseline rules for any 3D, WebGPU, WebGL, shader, WGSL or GPU-compute work in a web project - which engine to use (Babylon Lite first, Babylon.js as fallback), how to import it, and what never to do. Use when writing, reviewing, porting or planning browser 3D graphics, 3D website headers or hero backgrounds, landing pages, lighting and shadows, visual special effects, games, visualizations, model viewers, GPU particles, custom shaders or compute shaders, even if the user does not mention Babylon.
 
 ## Babylon core rules
 
@@ -88,11 +88,12 @@ Lite apps always follow create → add → register → start:
 ### 6. Where to go next
 
 - `choose-babylon-engine`: decide between Lite and Babylon.js for a feature list.
-- `web-3d-app-integration`, `web-3d-controls-and-cameras`, `web-3d-visual-polish`,
-  `web-3d-large-worlds-and-crowds`, `web-3d-html-in-canvas`, `web-3d-underglass-ui`:
-  engine-agnostic web 3D experience skills covering framework embedding, responsive controls and
-  camera feel, look-dev and atmosphere, large worlds/crowds, HTML-in-Canvas UI on 3D surfaces,
-  and GPU-presented DOM/React interfaces with Underglass.
+- `web-3d-website-backgrounds`, `web-3d-app-integration`, `web-3d-controls-and-cameras`,
+  `web-3d-visual-polish`, `web-3d-large-worlds-and-crowds`, `web-3d-html-in-canvas`,
+  `web-3d-underglass-ui`: engine-agnostic web 3D experience skills covering 3D website headers and
+  hero backgrounds, framework embedding, responsive controls and camera feel, look-dev and special
+  effects, large worlds/crowds, HTML-in-Canvas UI on 3D surfaces, and GPU-presented DOM/React
+  interfaces with Underglass.
 - `lite-getting-started`: first Lite scene, project setup, render loop and teardown.
 - `lite-api-reference`: exact Lite signatures.
 - `lite-debugging` and `lite-testing`: error codes, Inspector Lite, and CI/screenshot tests.
@@ -1770,7 +1771,7 @@ teardown.
 
 # Skill: web-3d-visual-polish
 
-> Make a web 3D scene look deliberate and finished instead of flat default geometry - lighting ratios, color and tone mapping, grounding shadows and ambient occlusion, volumetric fog and dust motes, screen-space reflections, global illumination and contact shadows, and live video or HTML surfaces. Use when a 3D scene looks plastic, flat, washed out or floating, when adding atmospheric fog, sunlight shafts, floor reflections or live screens/video, or when elevating a working 3D prototype to production visual quality.
+> Make a web 3D scene or website hero look deliberate and finished instead of flat default geometry - lighting ratios, color and tone mapping, grounding shadows and ambient occlusion, volumetric fog and dust motes, screen-space reflections, global illumination and contact shadows, special-effect materials (refractive/dispersive glass, iridescence, clearcoat, emissive glow), and live video or HTML surfaces. Use when a 3D scene looks plastic, flat, washed out or floating, when adding special effects, glass/crystal/holographic materials, atmospheric fog, sunlight shafts, floor reflections or live screens/video, or when elevating a working 3D prototype or website header to production visual quality.
 
 ## Visual polish, look-dev, and atmosphere for web 3D
 
@@ -2043,7 +2044,71 @@ export function addBabylonSsr(scene: Scene, camera: Camera): SSRRenderingPipelin
 }
 ```
 
-### 5. Live video screens and HTML surfaces in 3D
+### 5. Website special-effect materials (refractive glass, dispersion, iridescence, hover glow)
+
+Modern landing pages and product heroes frequently rely on tactile optical materials rather than
+heavy particle emitters. Combine PBR optical extensions before `registerScene`:
+
+- **Liquid glass / crystal with prismatic dispersion:** combine `setPbrTransmission` (refraction),
+  `setPbrSubsurface` (volume thickness + subtle absorption tint), and `setPbrDispersion` (RGB
+  prismatic edge splitting).
+- **Holographic / pearl-coat metal:** layer `setPbrClearCoat` + `setPbrIridescence` over a dark
+  low-roughness metallic base so grazing angles shift smoothly across cyan, violet, and gold.
+- **Hover micro-interaction:** smoothly ramp `setPbrEmissive(mat, [r, g, b])` on hover/focus (and
+  pair with `createGlowPostProcessTask` or `GlowLayer` for a soft halo).
+
+```ts engine=lite
+import {
+    createPbrMaterial,
+    setPbrClearCoat,
+    setPbrDispersion,
+    setPbrEmissive,
+    setPbrIridescence,
+    setPbrSubsurface,
+    setPbrTransmission,
+    type PbrMaterialProps,
+} from "@babylonjs/lite";
+
+export function createWebsiteHeroMaterials(): {
+    crystalGlass: PbrMaterialProps;
+    iridescentShell: PbrMaterialProps;
+} {
+    const crystalGlass = createPbrMaterial({
+        baseColorFactor: [0.95, 0.98, 1.0, 1],
+        metallicFactor: 0,
+        roughnessFactor: 0.05,
+    });
+    setPbrTransmission(crystalGlass, {
+        intensity: 0.94,
+        indexOfRefraction: 1.52,
+        useThicknessAsDepth: true,
+    });
+    setPbrSubsurface(crystalGlass, {
+        thickness: { min: 0.2, max: 1.4 },
+        tint: { color: [0.84, 0.94, 1.0], atDistance: 3.5 },
+    });
+    setPbrDispersion(crystalGlass, 1.8);
+
+    const iridescentShell = createPbrMaterial({
+        baseColorFactor: [0.12, 0.16, 0.28, 1],
+        metallicFactor: 0.85,
+        roughnessFactor: 0.16,
+    });
+    setPbrClearCoat(iridescentShell, { isEnabled: true, intensity: 1.0, roughness: 0.06 });
+    setPbrIridescence(iridescentShell, {
+        isEnabled: true,
+        intensity: 0.9,
+        indexOfRefraction: 1.35,
+        minimumThickness: 140,
+        maximumThickness: 480,
+    });
+    setPbrEmissive(iridescentShell, [0.06, 0.14, 0.28]);
+
+    return { crystalGlass, iridescentShell };
+}
+```
+
+### 6. Live video screens and HTML surfaces in 3D
 
 In-world monitors, billboards, kiosks, and live UI panels bring a 3D scene to life.
 
@@ -2167,11 +2232,485 @@ floating dust motes, and contrasting metallic/matte/ceramic PBR materials.
 
 ### Where to go next
 
+- `web-3d-website-backgrounds`: transparent-canvas hero headers, invisible shadow catchers,
+  fullscreen WGSL shader backdrops, and scroll-driven 3D sections.
 - `lite-materials` / `babylonjs-materials-lighting`: PBR extensions (clearcoat, transmission,
   sheen, iridescence) and detailed shadow tuning.
-- `lite-postprocess`: custom frame-graph chains, bloom, depth of field, and TAA.
+- `lite-postprocess` / `babylonjs-postprocess`: custom frame-graph chains, bloom, selective glow,
+  chromatic aberration, depth of field, and TAA.
 - `web-3d-controls-and-cameras`: framing, orbit bounds, and hotspot camera moves for showcasing
   the polished scene.
+
+---
+
+<!-- skills/web-3d-website-backgrounds/SKILL.md -->
+
+# Skill: web-3d-website-backgrounds
+
+> Add 3D backgrounds, hero headers, floating transparent-canvas 3D models, invisible shadow catchers, scroll-driven 3D scenes, mouse parallax, and multi-canvas 3D widgets to websites and landing pages. Use when building a 3D website header or hero background, placing a 3D product or sculpture directly over HTML/CSS with real shadows on the page, animating a 3D scene on scroll, rendering a fullscreen WGSL aurora/gradient backdrop, or putting multiple 3D canvases on one page without exhausting WebGPU/WebGL contexts.
+
+## 3D website backgrounds, hero headers, and scroll-driven scenes
+
+Adding 3D to a website is different from building a full-screen game or CAD viewer. The webpage's
+HTML typography, buttons, scrolling, and light/dark theme come first—the 3D canvas supports them
+without trapping scroll gestures, washing out text contrast, or burning battery after the user
+scrolls past the header.
+
+Use Babylon Lite (`@babylonjs/lite`) by default for WebGPU websites; use Babylon.js
+(`@babylonjs/core`) when WebGL2 fallback is required.
+
+### 1. Choose the right website-3D pattern
+
+| Website goal | Pattern | Babylon Lite | Babylon.js (WebGL2 fallback) |
+|---|---|---|---|
+| Animated gradient, aurora, waves, or noise behind a hero header | Zero-geometry fullscreen shader | `createEffectWrapper` + `createEffectRenderer` | `EffectWrapper` + `EffectRenderer` |
+| Floating 3D object composited directly over CSS background | Transparent canvas + invisible shadow catcher | `alphaMode: "premultiplied"`, `clearColor.a = 0`, `setShadowOnly` | `alpha: true` canvas, `clearColor = new Color4(0, 0, 0, 0)`, `ShadowOnlyMaterial` |
+| Camera or object animated by page scroll (scrollytelling) | Damped scroll progress (`0..1`) driving transforms | `onBeforeRender` + `scrollProgress` | `scene.onBeforeRenderObservable` + `scrollProgress` |
+| Several 3D cards or section canvases on one page | Shared single GPU device across canvases | `createSurface(engine, canvas)` + `createSceneContext(surface)` | `engine.registerView(canvas, camera)` |
+
+### 2. Layout, readability, and scroll ergonomics
+
+Always separate the 3D canvas layer from the HTML content layer so native scrolling, text
+selection, links, and accessibility keep working:
+
+- **Never trap page scroll on a background canvas.** Set `pointer-events: none` on the canvas
+  wrapper (and do not attach wheel-zoom orbit controls to a full-bleed header background). Read
+  subtle pointer parallax from `window` `pointermove` instead.
+- **Protect headline contrast.** Place a soft CSS radial/linear gradient scrim between the canvas
+  and foreground text, or frame the 3D hero off-center on desktop so the headline sits over calmer
+  negative space.
+- **Pause when off-screen.** Observe the hero container with `IntersectionObserver` (plus
+  `document.visibilityState`) and pause rendering (`stopEngine` / `startEngine`, or
+  `unregisterScene` / `unregisterEffectRenderer` in multi-scene pages) as soon as the header
+  scrolls out of view.
+- **Respect `prefers-reduced-motion: reduce`.** Render one crisp static frame (or ultra-slow drift)
+  instead of continuous parallax/scroll motion when the user prefers reduced motion.
+- **Cap pixel ratio.** Pass `maxDevicePixelRatio: 2` in Lite (or `engine.setHardwareScalingLevel`
+  in Babylon.js) so 3x mobile displays stay smooth and cool.
+
+### 3. Fullscreen procedural WGSL hero backdrop (zero geometry)
+
+When a header needs a flowing aurora, liquid silk, subtle grid, or organic gradient, skip scene
+setup and meshes entirely. Drive one fullscreen WGSL shader directly to the canvas with
+`createEffectWrapper` + `createEffectRenderer`:
+
+```ts engine=lite
+import {
+    createEffectRenderer,
+    createEffectWrapper,
+    createEngine,
+    disposeEffectRenderer,
+    disposeEffectWrapper,
+    disposeEngine,
+    registerEffectRenderer,
+    setEffectUniforms,
+    startEngine,
+    stopEngine,
+    unregisterEffectRenderer,
+} from "@babylonjs/lite";
+
+const AURORA_WGSL = /* wgsl */ `
+struct HeroUniforms {
+    time: f32,
+    aspect: f32,
+    pointerX: f32,
+    pointerY: f32,
+};
+
+@group(0) @binding(0) var<uniform> u: HeroUniforms;
+
+@fragment
+fn effectFragment(input: EffectVertexOutput) -> @location(0) vec4f {
+    var p = input.uv * 2.0 - vec2f(1.0);
+    p.x *= u.aspect;
+
+    let cursor = vec2f((u.pointerX * 2.0 - 1.0) * u.aspect, -(u.pointerY * 2.0 - 1.0));
+    let ripple = exp(-dot(p - cursor, p - cursor) * 2.8) * 0.18;
+
+    let t = u.time * 0.45;
+    let waveA = sin(p.x * 1.9 + t + sin(p.y * 1.6 - t * 0.7)) * 0.5 + 0.5;
+    let waveB = cos(p.y * 2.2 - t * 0.8 + sin(p.x * 1.4 + t * 0.6)) * 0.5 + 0.5;
+    let blend = clamp(waveA * 0.6 + waveB * 0.4 + ripple, 0.0, 1.0);
+
+    let deep = vec3f(0.04, 0.06, 0.12);
+    let indigo = vec3f(0.11, 0.22, 0.46);
+    let teal = vec3f(0.08, 0.52, 0.62);
+    let col = mix(mix(deep, indigo, blend), teal, smoothstep(0.45, 0.95, blend) * 0.7);
+    let vignette = 1.0 - smoothstep(0.55, 1.55, length(p * vec2f(0.75, 1.0)));
+
+    return vec4f(col * (0.65 + 0.35 * vignette), 1.0);
+}
+`;
+
+export async function mountHeroShaderBackdrop(
+    canvas: HTMLCanvasElement,
+    section: HTMLElement,
+): Promise<() => void> {
+    const engine = await createEngine(canvas, { maxDevicePixelRatio: 2 });
+    const wrapper = createEffectWrapper(engine, {
+        name: "hero-aurora",
+        fragmentWGSL: AURORA_WGSL,
+        bindings: [{ binding: 0, kind: "uniform", uniformByteLength: 16 }],
+    });
+    const renderer = createEffectRenderer(engine, wrapper);
+    registerEffectRenderer(renderer);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const uniforms = new Float32Array(4);
+    let elapsed = 0;
+    let lastTime = performance.now();
+    let targetX = 0.5;
+    let targetY = 0.5;
+    let pointerX = 0.5;
+    let pointerY = 0.5;
+    let visible = true;
+
+    const onPointerMove = (e: PointerEvent) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        targetX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        targetY = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    const observer = new IntersectionObserver(
+        ([entry]) => {
+            const nowVisible = Boolean(entry?.isIntersecting);
+            if (nowVisible === visible) return;
+            visible = nowVisible;
+            if (visible) {
+                lastTime = performance.now();
+                registerEffectRenderer(renderer);
+            } else {
+                unregisterEffectRenderer(renderer);
+            }
+        },
+        { threshold: 0.01 },
+    );
+    observer.observe(section);
+
+    let rafId = 0;
+    const tick = (now: number) => {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        if (visible && !document.hidden) {
+            if (!reducedMotion) {
+                elapsed += dt;
+                pointerX += (targetX - pointerX) * Math.min(1, dt * 6);
+                pointerY += (targetY - pointerY) * Math.min(1, dt * 6);
+            }
+            uniforms[0] = elapsed;
+            uniforms[1] = canvas.width / Math.max(1, canvas.height);
+            uniforms[2] = pointerX;
+            uniforms[3] = pointerY;
+            setEffectUniforms(wrapper, uniforms);
+        }
+        rafId = requestAnimationFrame(tick);
+    };
+
+    startEngine(engine);
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+        cancelAnimationFrame(rafId);
+        observer.disconnect();
+        window.removeEventListener("pointermove", onPointerMove);
+        stopEngine(engine);
+        unregisterEffectRenderer(renderer);
+        disposeEffectRenderer(renderer);
+        disposeEffectWrapper(wrapper);
+        disposeEngine(engine);
+    };
+}
+```
+
+### 4. Transparent canvas + invisible shadow catcher over HTML/CSS
+
+To float a 3D product, logo, or sculpture directly over a website's own CSS background (including
+switching seamlessly between Light and Dark site themes) while casting a soft grounded shadow onto
+the page:
+
+1. Create the engine with `alphaMode: "premultiplied"`.
+2. Set `scene.clearColor = { r: 0, g: 0, b: 0, a: 0 }`.
+3. Place a ground plane beneath the hero object with `setShadowOnly(mat, { opacity, falloff })` and
+   `receiveShadows = true`, then register with `registerSceneWithShadowSupport(scene)`.
+
+```ts engine=lite
+import {
+    AcesToneMapping,
+    addToScene,
+    createDirectionalLight,
+    createEngine,
+    createFreeCamera,
+    createGround,
+    createHemisphericLight,
+    createPbrMaterial,
+    createPcfDirectionalShadowGenerator,
+    createSceneContext,
+    createTorusKnot,
+    disposeEngine,
+    disposeScene,
+    onBeforeRender,
+    registerSceneWithShadowSupport,
+    setPbrClearCoat,
+    setPbrIridescence,
+    setShadowOnly,
+    setShadowTaskCasterMeshes,
+    startEngine,
+    stopEngine,
+} from "@babylonjs/lite";
+
+export async function mountFloatingHeroObject(
+    canvas: HTMLCanvasElement,
+    section: HTMLElement,
+): Promise<() => void> {
+    // 1. Premultiplied alpha lets the webpage's CSS background show through cleanly.
+    const engine = await createEngine(canvas, {
+        alphaMode: "premultiplied",
+        maxDevicePixelRatio: 2,
+    });
+    const scene = createSceneContext(engine);
+    scene.clearColor = { r: 0, g: 0, b: 0, a: 0 };
+    scene.imageProcessing = {
+        exposure: 1.05,
+        contrast: 1.06,
+        toneMappingEnabled: true,
+        toneMapping: AcesToneMapping,
+    };
+
+    const camera = createFreeCamera({ x: 0, y: 1.5, z: -5.4 }, { x: 0, y: 0.7, z: 0 });
+    addToScene(scene, camera);
+
+    const hemi = createHemisphericLight([0, 1, 0], 0.85);
+    hemi.groundColor = [0.25, 0.28, 0.36];
+    addToScene(scene, hemi);
+
+    const key = createDirectionalLight([-0.45, -1.0, 0.35], 2.2);
+    key.position.set(3.5, 6.5, -2.5);
+    addToScene(scene, key);
+
+    const hero = createTorusKnot(engine, {
+        radius: 0.85,
+        tube: 0.26,
+        radialSegments: 96,
+        tubularSegments: 28,
+    });
+    hero.position.set(0.9, 1.15, 0);
+    const heroMat = createPbrMaterial({
+        baseColorFactor: [0.18, 0.34, 0.72, 1],
+        metallicFactor: 0.65,
+        roughnessFactor: 0.16,
+    });
+    setPbrClearCoat(heroMat, { isEnabled: true, intensity: 0.9, roughness: 0.08 });
+    setPbrIridescence(heroMat, { isEnabled: true, intensity: 0.75, maximumThickness: 480 });
+    hero.material = heroMat;
+    addToScene(scene, hero);
+
+    // 2. Invisible shadow catcher: transparent everywhere except where a real shadow falls.
+    const catcher = createGround(engine, { width: 10, height: 10 });
+    const catcherMat = createPbrMaterial({ baseColorFactor: [1, 1, 1, 1] });
+    setShadowOnly(catcherMat, {
+        color: [0.05, 0.07, 0.14],
+        opacity: 0.32,
+        falloff: 0.75,
+    });
+    catcher.material = catcherMat;
+    catcher.receiveShadows = true;
+    addToScene(scene, catcher);
+
+    const shadow = createPcfDirectionalShadowGenerator(engine, key, { mapSize: 1024 });
+    key.shadowGenerator = shadow;
+    setShadowTaskCasterMeshes(shadow, [hero]);
+
+    await registerSceneWithShadowSupport(scene);
+
+    // 3. Damped scroll-driven motion + subtle cursor parallax.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let targetScroll = 0;
+    let scroll = 0;
+    let targetPx = 0;
+    let targetPy = 0;
+    let px = 0;
+    let py = 0;
+    let time = 0;
+
+    const readScroll = () => {
+        const rect = section.getBoundingClientRect();
+        const travel = Math.max(1, rect.height);
+        targetScroll = Math.min(1, Math.max(0, -rect.top / travel));
+    };
+    const onPointerMove = (e: PointerEvent) => {
+        targetPx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+        targetPy = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    };
+    readScroll();
+    window.addEventListener("scroll", readScroll, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    const observer = new IntersectionObserver(
+        ([entry]) => {
+            if (entry?.isIntersecting) startEngine(engine);
+            else stopEngine(engine);
+        },
+        { threshold: 0.01 },
+    );
+    observer.observe(section);
+
+    onBeforeRender(scene, (deltaMs) => {
+        const step = Math.min(deltaMs / 1000, 0.05);
+        if (!reducedMotion) {
+            time += step;
+            scroll += (targetScroll - scroll) * Math.min(1, step * 8);
+            px += (targetPx - px) * Math.min(1, step * 5);
+            py += (targetPy - py) * Math.min(1, step * 5);
+        }
+        hero.position.y = 1.15 + Math.sin(time * 1.4) * 0.08 - scroll * 0.25;
+        hero.rotation.y = time * 0.35 + scroll * Math.PI * 1.1 + px * 0.35;
+        hero.rotation.x = 0.2 + py * 0.22 + scroll * 0.4;
+    });
+
+    startEngine(engine);
+
+    return () => {
+        observer.disconnect();
+        window.removeEventListener("scroll", readScroll);
+        window.removeEventListener("pointermove", onPointerMove);
+        stopEngine(engine);
+        disposeScene(scene);
+        disposeEngine(engine);
+    };
+}
+```
+
+**Babylon.js equivalent (when WebGL2 fallback is required):** pass `{ alpha: true, premultipliedAlpha: true }`
+to `Engine` (or `WebGPUEngine`), set `scene.clearColor = new Color4(0, 0, 0, 0)`, and use
+`ShadowOnlyMaterial` from `@babylonjs/materials/shadowOnly/shadowOnlyMaterial`:
+
+```ts engine=babylonjs
+import { Engine } from "@babylonjs/core/Engines/engine";
+import { Scene } from "@babylonjs/core/scene";
+import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
+import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
+import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent";
+import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
+import { ShadowOnlyMaterial } from "@babylonjs/materials/shadowOnly/shadowOnlyMaterial";
+
+export function createTransparentShadowStage(canvas: HTMLCanvasElement): {
+    engine: Engine;
+    scene: Scene;
+    shadowGenerator: ShadowGenerator;
+} {
+    const engine = new Engine(canvas, true, { alpha: true, premultipliedAlpha: true });
+    const scene = new Scene(engine);
+    scene.clearColor = new Color4(0, 0, 0, 0);
+
+    const key = new DirectionalLight("key", new Vector3(-0.4, -1, 0.35), scene);
+    key.position = new Vector3(3, 6, -2);
+
+    const shadowGenerator = new ShadowGenerator(1024, key);
+    shadowGenerator.usePercentageCloserFiltering = true;
+
+    const catcher = CreateGround("catcher", { width: 10, height: 10 }, scene);
+    const mat = new ShadowOnlyMaterial("shadowCatcher", scene);
+    mat.shadowColor = new Color3(0.05, 0.07, 0.14);
+    mat.alpha = 0.35;
+    mat.activeLight = key;
+    catcher.material = mat;
+    catcher.receiveShadows = true;
+
+    return { engine, scene, shadowGenerator };
+}
+```
+
+### 5. Multiple 3D canvases on one webpage (one GPU device)
+
+Never create a separate `createEngine` or `new Engine()` per product card—browsers cap active
+WebGL/WebGPU contexts per tab (typically 8–16) and duplicate device memory for each one. Share a
+single engine across multiple visible canvases instead.
+
+**Babylon Lite:** create one `EngineContext` on the primary canvas, then create auxiliary surfaces
+with `createSurface(engine, canvas)` and bind each card's scene to its own `SurfaceContext`:
+
+```ts engine=lite
+import {
+    createEngine,
+    createSceneContext,
+    createSurface,
+    disposeEngine,
+    disposeScene,
+    disposeSurface,
+    registerScene,
+    resizeSurface,
+    startEngine,
+    stopEngine,
+} from "@babylonjs/lite";
+
+export async function mountMultiCanvasPage(
+    heroCanvas: HTMLCanvasElement,
+    cardCanvas: HTMLCanvasElement,
+): Promise<() => void> {
+    const engine = await createEngine(heroCanvas, {
+        alphaMode: "premultiplied",
+        maxDevicePixelRatio: 2,
+    });
+    const heroScene = createSceneContext(engine);
+
+    // Auxiliary canvas shares the same WebGPU device & queues.
+    const cardSurface = createSurface(engine, cardCanvas, {
+        alphaMode: "premultiplied",
+        maxDevicePixelRatio: 2,
+    });
+    const cardScene = createSceneContext(cardSurface);
+
+    const ro = new ResizeObserver(() => resizeSurface(cardSurface));
+    ro.observe(cardCanvas);
+
+    await registerScene(heroScene);
+    await registerScene(cardScene);
+    startEngine(engine);
+
+    return () => {
+        ro.disconnect();
+        stopEngine(engine);
+        disposeScene(cardScene);
+        disposeScene(heroScene);
+        disposeSurface(cardSurface);
+        disposeEngine(engine);
+    };
+}
+```
+
+**Babylon.js:** import `@babylonjs/core/Engines/Extensions/engine.views`, create one offscreen or
+primary `Engine`, and call `engine.registerView(cardCanvas, cardCamera, true)` (with
+`clearBeforeCopy = true` when the scene has transparent `clearColor`) and
+`engine.unRegisterView(cardCanvas)` on teardown.
+
+### 6. Common mistakes
+
+- Omitting `alphaMode: "premultiplied"` in `createEngine` and wondering why `clearColor.a = 0`
+  still renders a black opaque rectangle over the webpage.
+- Putting an orbit camera with wheel zoom on a full-bleed hero canvas, hijacking vertical page
+  scrolling.
+- Leaving a hero header rendering at 60 fps while the user is reading three screens below the fold
+  instead of pausing via `IntersectionObserver`.
+- Spawning one `createEngine` per card on a gallery or pricing page instead of sharing one engine
+  with `createSurface` (Lite) or `engine.registerView` (Babylon.js).
+- Forgetting `registerSceneWithShadowSupport` when using `setShadowOnly`—the shadow catcher stays
+  completely invisible because no shadow map is generated.
+- Ignoring `prefers-reduced-motion: reduce` on scroll-linked camera sweeps and parallax headers.
+
+### Where to go next
+
+- `web-3d-app-integration`: React/Vue/Svelte lifecycle, StrictMode double-mount cleanup, loading
+  screens, WebGPU fallback, and device-loss recovery.
+- `web-3d-visual-polish`: studio lighting, HDR bloom, glass/dispersion/iridescent special effects,
+  and tone mapping.
+- `lite-lights-shadows`: studio 3-point + `createRectAreaLight` softbox lighting and `setShadowOnly`
+  tuning.
+- `lite-postprocess` / `babylonjs-postprocess`: glow, bloom, chromatic aberration, and fullscreen
+  post-process chains.
 
 ---
 
@@ -3872,7 +4411,7 @@ null engine owns no GPU resources; dispose its scenes and optional systems inste
 
 # Skill: lite-lights-shadows
 
-> Light Babylon Lite scenes with hemispheric, directional, point, spot, clustered, and rectangular area lights, then add PCF, CSM, or ESM shadows with explicit casters and receivers. Use when choosing a light type, limiting light influence, preparing area lights, configuring shadow maps, fixing missing shadows, or replacing Babylon.js Light and ShadowGenerator patterns.
+> Light Babylon Lite scenes with hemispheric, directional, point, spot, clustered, and rectangular area lights (including studio 3-point and softbox setups), then add PCF, CSM, or ESM shadows and invisible shadow catchers (setShadowOnly) with explicit casters and receivers. Use when choosing a light type, lighting a product or website hero, limiting light influence, preparing area lights, configuring shadow maps, casting shadows onto a transparent webpage canvas, fixing missing shadows, or replacing Babylon.js Light, ShadowOnlyMaterial, and ShadowGenerator patterns.
 
 ## Light scenes and cast shadows
 
@@ -4001,12 +4540,53 @@ await registerScene(scene);
 ```
 
 Always await `enableRectAreaLights(scene)` before registration. It prepares LTC data and installs
-PBR and Standard material support. Rectangular area lights do not support shadows, and lit Node
-Material graphs are not supported with them.
+PBR and Standard material support. Rectangular area lights do not support shadows, lit Node
+Material graphs are not supported with them, and **layered PBR extensions (`clearcoat`, `sheen`,
+`anisotropy`, `subsurface`, `iridescence`) are not supported yet with `RectAreaLight`** (error
+`#565`). When a scene uses those layered PBR extensions, either exclude those meshes from the area
+light or light them with directional/spot/point lights plus image-based lighting (IBL).
 
 For image-based emission, load a color texture, pass it through
 `processAreaLightTexture(engine, source)`, assign the processed result to
 `area.emissionTexture`, then enable area lights. Do not assign an ordinary unprocessed texture.
+
+### Studio lighting and invisible shadow catchers (`setShadowOnly`)
+
+For website headers, product viewers, and floating 3D objects over HTML/CSS backgrounds, pair a
+studio 3-point rig (directional key light + soft hemispheric fill + rectangular area softbox rim)
+with an invisible shadow catcher plane using `setShadowOnly`. The catcher stays completely
+transparent everywhere except where a real shadow falls, so the webpage's own CSS background shows
+through:
+
+```ts
+import {
+    addToScene,
+    createGround,
+    createPbrMaterial,
+    setShadowOnly,
+    type EngineContext,
+    type Mesh,
+    type SceneContext,
+} from "@babylonjs/lite";
+
+export function addShadowCatcher(engine: EngineContext, scene: SceneContext): Mesh {
+    const catcher = createGround(engine, { width: 12, height: 12 });
+    const mat = createPbrMaterial({ baseColorFactor: [1, 1, 1, 1] });
+    setShadowOnly(mat, {
+        color: [0.05, 0.08, 0.16],
+        opacity: 0.35,
+        falloff: 0.7,
+    });
+    catcher.material = mat;
+    catcher.receiveShadows = true;
+    addToScene(scene, catcher);
+    return catcher;
+}
+```
+
+Use `alphaMode: "premultiplied"` on `createEngine`, set `scene.clearColor = { r: 0, g: 0, b: 0, a: 0 }`,
+and register with `registerSceneWithShadowSupport(scene)`. See `web-3d-website-backgrounds` for the
+complete transparent-canvas hero pattern.
 
 The complete procedural shadow example is in [assets/main.ts](https://raw.githubusercontent.com/RaananW/Web3DSkills/main/skills/lite-lights-shadows/assets/main.ts).
 
@@ -5817,7 +6397,7 @@ The canvas renderer caches its bind group when registered: to swap a texture lat
 
 # Skill: lite-postprocess
 
-> Build Babylon Lite fullscreen effects and frame-graph post-processing with bloom, depth of field, TAA, SSAO, glow, custom passes, EffectWrapper, and EffectRenderer. Use when rendering a scene through an offscreen target, chaining image effects, adding antialiasing or ambient occlusion, or drawing a procedural fullscreen WGSL effect without scene geometry.
+> Build Babylon Lite fullscreen effects and frame-graph post-processing with bloom, selective emissive glow, chromatic aberration, depth of field, TAA, SMAA, SSAO, custom passes, EffectWrapper, and EffectRenderer. Use when rendering a scene through an offscreen target, chaining image effects, adding antialiasing, ambient occlusion, neon/emissive glow, or lens aberration, or drawing a procedural fullscreen WGSL effect or website header backdrop without scene geometry.
 
 ## Post-processing in Babylon Lite
 
@@ -5909,6 +6489,8 @@ For HDR additive scenes (bright emissive cores, glowing sparks, or HDR shaders) 
 - `createSmaaPostProcessTask`: run morphological antialiasing near the end of the chain.
 - `createGlowPostProcessTask`: render selected meshes' emissive contribution, blur it, and add it to
   a borrowed color destination.
+- `createChromaticAberrationPostProcessTask`: add radial or directional RGB lens fringing
+  (`aberrationAmount`, `radialIntensity`, `direction`, `centerPosition`).
 - Bloom and glow pick up bright and emissive surfaces. Set a PBR material's emissive color with
   `setPbrEmissive(material, [r, g, b])`; `createPbrMaterial` has no `emissiveFactor` option.
 - `createSceneSsaoPipeline` + `attachSceneSsaoPipeline`: use the high-level scene-output ambient
@@ -5919,6 +6501,71 @@ For HDR additive scenes (bright emissive cores, glowing sparks, or HDR shaders) 
 
 Depth of field, SSAO, contact shadows, and screen-space global illumination need the corresponding
 depth or geometry inputs. Create those producers first and schedule them before the effect.
+
+#### Selective glow and chromatic aberration
+
+Chain `createGlowPostProcessTask` directly onto the offscreen scene render target (glow composites
+additively onto its borrowed `targetTexture`), then finish with
+`createChromaticAberrationPostProcessTask` to present to `engine.scRT`:
+
+```ts
+import {
+    addTask,
+    addTaskAtStart,
+    createChromaticAberrationPostProcessTask,
+    createGlowPostProcessTask,
+    createRenderTarget,
+    createRenderTask,
+    type EngineContext,
+    type Mesh,
+    type SceneContext,
+} from "@babylonjs/lite";
+
+export function addGlowAndChromaticAberration(
+    engine: EngineContext,
+    scene: SceneContext,
+    glowMeshes: readonly Mesh[],
+) {
+    const sceneColor = createRenderTarget({
+        lbl: "scene-color",
+        format: engine.format,
+        dFormat: "depth24plus-stencil8",
+        samples: 1,
+        size: engine,
+    });
+    const render = createRenderTask(
+        { name: "scene-render", rt: sceneColor, clrColor: scene.clearColor, clr: true },
+        engine,
+        scene,
+    );
+    const glow = createGlowPostProcessTask(
+        {
+            name: "selective-glow",
+            targetTexture: sceneColor,
+            meshes: glowMeshes,
+            intensity: 0.85,
+            blurKernelSize: 48,
+        },
+        engine,
+        scene,
+    );
+    const ca = createChromaticAberrationPostProcessTask(
+        {
+            name: "lens-ca",
+            sourceTexture: sceneColor,
+            targetTexture: engine.scRT,
+            aberrationAmount: 10,
+            radialIntensity: 0.65,
+        },
+        engine,
+        scene,
+    );
+    addTaskAtStart(scene, render);
+    addTask(scene, glow);
+    addTask(scene, ca);
+    return { glow, ca };
+}
+```
 
 ### Write a custom post-process
 
@@ -8287,6 +8934,7 @@ Call `scene.dispose()` alone to drop one scene and keep the engine.
 - `babylonjs-asset-loading`: asset containers, loader options, Draco/KTX2/meshopt decoders,
   environments, splats and export.
 - `babylonjs-materials-lighting`: PBR, textures, image-based lighting, lights and shadows.
+- `babylonjs-postprocess`: HDR bloom, tone mapping, GlowLayer, HighlightLayer, SelectionOutlineLayer, and SSAO2.
 - `babylonjs-shaders-and-compute`: WGSL/GLSL shader materials, material plugins, Node Material, compute.
 - `babylonjs-animation`, `babylonjs-physics`, `babylonjs-audio`, `babylonjs-particles` and
   `babylonjs-navigation`: clips/blending, Havok Physics V2, Audio V2, CPU/GPU/Node particles, and
@@ -9801,6 +10449,233 @@ export function createPlayerController(scene: Scene): PhysicsCharacterController
   `body.disablePreStep` is still `true`.
 - Don't use `PhysicsShapeType.MESH` on dynamic moving bodies—use `CONVEX_HULL` or compound
   primitives instead.
+
+---
+
+<!-- skills/babylonjs-postprocess/SKILL.md -->
+
+# Skill: babylonjs-postprocess
+
+> Add post-processing and visual special effects to Babylon.js (@babylonjs/core) scenes with tree-shakable deep imports - DefaultRenderingPipeline (HDR bloom, tone mapping, FXAA/MSAA, chromatic aberration, grain, sharpen, depth of field), GlowLayer, HighlightLayer, SelectionOutlineLayer, and SSAO2RenderingPipeline. Use when adding bloom, emissive glow, hover/selection outlines, ambient occlusion, depth of field, or cinematic color grading to a Babylon.js WebGPU or WebGL2 scene, or when HighlightLayer renders nothing because stencil is missing.
+
+## Post-processing and special effects in Babylon.js
+
+Use Babylon.js only when Babylon Lite can't do the job (`choose-babylon-engine`), such as when
+WebGL2 fallback is required or the project already uses Babylon.js. For WebGPU-only apps, use
+`lite-postprocess` instead.
+
+### 1. Choose the right effect system
+
+| Visual goal | Class | Deep import |
+|---|---|---|
+| All-in-one HDR bloom, tone mapping, FXAA/MSAA, DoF, chromatic aberration, film grain, sharpen | `DefaultRenderingPipeline` | `@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline` |
+| Soft halo around emissive materials/meshes | `GlowLayer` | `@babylonjs/core/Layers/glowLayer` |
+| Colored stencil glow rim around hovered/picked meshes | `HighlightLayer` | `@babylonjs/core/Layers/highlightLayer` |
+| Crisp depth-aware selection outline (no stencil required) | `SelectionOutlineLayer` | `@babylonjs/core/Layers/selectionOutlineLayer` |
+| Screen-space crevice ambient occlusion | `SSAO2RenderingPipeline` | `@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssao2RenderingPipeline` |
+| Glossy floor/surface reflections | `SSRRenderingPipeline` | `@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssrRenderingPipeline` |
+| Custom fullscreen WGSL/GLSL shader pass | `PostProcess` | `@babylonjs/core/PostProcesses/postProcess` (see `babylonjs-shaders-and-compute`) |
+
+Always import the non-`.pure` entry path (for example `.../defaultRenderingPipeline`, `.../glowLayer`)
+so Babylon.js registers the required scene components and render-pipeline side effects.
+
+### 2. `DefaultRenderingPipeline` (bloom, AA, DoF, chromatic aberration, grain)
+
+`DefaultRenderingPipeline` combines the most common finishing passes into one HDR render pipeline.
+Pass `hdr = true` so bright emissive surfaces (`> 1.0`) bloom cleanly without clipping first:
+
+```ts engine=babylonjs
+import { DefaultRenderingPipeline } from "@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline";
+import { DepthOfFieldEffectBlurLevel } from "@babylonjs/core/PostProcesses/depthOfFieldEffect";
+import { ImageProcessingConfiguration } from "@babylonjs/core/Materials/imageProcessingConfiguration";
+import type { Camera } from "@babylonjs/core/Cameras/camera";
+import type { Scene } from "@babylonjs/core/scene";
+
+export function createFinishingPipeline(
+    scene: Scene,
+    camera: Camera,
+): DefaultRenderingPipeline {
+    const pipeline = new DefaultRenderingPipeline("finishing", true, scene, [camera]);
+
+    // MSAA on the HDR buffer + FXAA cleanup on final output.
+    pipeline.samples = 4;
+    pipeline.fxaaEnabled = true;
+
+    // Selective HDR bloom on bright highlights and emissives.
+    pipeline.bloomEnabled = true;
+    pipeline.bloomThreshold = 0.82;
+    pipeline.bloomWeight = 0.35;
+    pipeline.bloomKernel = 48;
+    pipeline.bloomScale = 0.5;
+
+    // Filmic tone mapping + gentle vignette.
+    pipeline.imageProcessingEnabled = true;
+    pipeline.imageProcessing.toneMappingEnabled = true;
+    pipeline.imageProcessing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    pipeline.imageProcessing.exposure = 1.05;
+    pipeline.imageProcessing.contrast = 1.08;
+    pipeline.imageProcessing.vignetteEnabled = true;
+    pipeline.imageProcessing.vignetteWeight = 1.6;
+
+    // Subtle lens effects (keep low for website UI/product polish).
+    pipeline.chromaticAberrationEnabled = true;
+    pipeline.chromaticAberration.aberrationAmount = 8;
+    pipeline.chromaticAberration.radialIntensity = 0.6;
+
+    pipeline.grainEnabled = true;
+    pipeline.grain.intensity = 6;
+    pipeline.grain.animated = true;
+
+    // Optional depth of field for hero product shots.
+    pipeline.depthOfFieldEnabled = false;
+    pipeline.depthOfFieldBlurLevel = DepthOfFieldEffectBlurLevel.Medium;
+    pipeline.depthOfField.focalLength = 50;
+    pipeline.depthOfField.fStop = 2.8;
+    pipeline.depthOfField.focusDistance = 4500;
+
+    return pipeline;
+}
+```
+
+When toggling several properties at once during setup, pass `automaticBuild = false` as the 5th
+constructor argument, configure all flags, and call `pipeline.prepare()` once to avoid rebuilding
+passes multiple times. Dispose with `pipeline.dispose()` on teardown.
+
+### 3. Selective emissive glow with `GlowLayer`
+
+`GlowLayer` renders emissive geometry into a blurred offscreen layer and blends it additively over
+the scene. By default every emissive mesh glows; use `setExcludedByDefault(true)` and
+`addIncludedOnlyMesh(mesh)` to glow only specific hero accents (for example a hovered card or neon
+trim):
+
+```ts engine=babylonjs
+import { GlowLayer } from "@babylonjs/core/Layers/glowLayer";
+import type { Mesh } from "@babylonjs/core/Meshes/mesh";
+import type { Scene } from "@babylonjs/core/scene";
+
+export function addSelectiveGlow(scene: Scene, glowingMeshes: readonly Mesh[]): GlowLayer {
+    const glow = new GlowLayer("hero-glow", scene, {
+        mainTextureFixedSize: 512,
+        blurKernelSize: 48,
+    });
+    glow.intensity = 0.75;
+    glow.setExcludedByDefault(true);
+    for (const mesh of glowingMeshes) {
+        glow.addIncludedOnlyMesh(mesh);
+    }
+    return glow;
+}
+```
+
+Do not stack both `pipeline.glowLayerEnabled = true` and a separate `new GlowLayer(...)` on the
+same scene unless you deliberately want two independent glow passes.
+
+### 4. Hover highlights and selection outlines
+
+Choose between two effect layers depending on whether you want a soft colored halo or a crisp
+CAD/UI outline:
+
+- **`HighlightLayer` (soft glowing rim):** **Requires a stencil buffer on the engine.** Pass
+  `{ stencil: true }` to `new Engine(canvas, true, { stencil: true })` or
+  `new WebGPUEngine(canvas, { stencil: true })`, otherwise the highlight renders nothing.
+- **`SelectionOutlineLayer` (crisp uniform-width outline):** Works without a stencil buffer and
+  supports depth-aware occlusion (`useDepthOcclusion = true`). Pass meshes or mesh groups to
+  `addSelection(...)` and reset with `clearSelection()`.
+
+```ts engine=babylonjs
+import { HighlightLayer } from "@babylonjs/core/Layers/highlightLayer";
+import { SelectionOutlineLayer } from "@babylonjs/core/Layers/selectionOutlineLayer";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
+import type { Mesh } from "@babylonjs/core/Meshes/mesh";
+import type { Scene } from "@babylonjs/core/scene";
+
+export function createHoverEffects(scene: Scene): {
+    setHoveredRim: (mesh: Mesh | null) => void;
+    setSelectedOutline: (mesh: Mesh | null) => void;
+    dispose: () => void;
+} {
+    // Requires Engine / WebGPUEngine created with { stencil: true }.
+    const highlight = new HighlightLayer("hover-rim", scene);
+    highlight.blurHorizontalSize = 0.8;
+    highlight.blurVerticalSize = 0.8;
+
+    const outline = new SelectionOutlineLayer("selection-outline", scene);
+    outline.outlineColor = new Color3(0.22, 0.72, 1.0);
+    outline.outlineThickness = 2.0;
+
+    let currentHover: Mesh | null = null;
+
+    return {
+        setHoveredRim(mesh) {
+            if (currentHover) highlight.removeMesh(currentHover);
+            currentHover = mesh;
+            if (mesh) highlight.addMesh(mesh, new Color3(0.3, 0.85, 1.0));
+        },
+        setSelectedOutline(mesh) {
+            outline.clearSelection();
+            if (mesh) outline.addSelection(mesh);
+        },
+        dispose() {
+            highlight.dispose();
+            outline.dispose();
+        },
+    };
+}
+```
+
+### 5. Crevice ambient occlusion with `SSAO2RenderingPipeline`
+
+`SSAO2RenderingPipeline` darkens contact creases and architectural corners on both WebGPU and
+WebGL2. Run the AO pass at half resolution (`ssaoRatio: 0.5`) with full-resolution bilateral blur
+(`blurRatio: 1.0`) for a good quality/cost balance:
+
+```ts engine=babylonjs
+import { SSAO2RenderingPipeline } from "@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/ssao2RenderingPipeline";
+import type { Camera } from "@babylonjs/core/Cameras/camera";
+import type { Scene } from "@babylonjs/core/scene";
+
+export function addSsao2(scene: Scene, camera: Camera): SSAO2RenderingPipeline | null {
+    if (!SSAO2RenderingPipeline.IsSupported) return null;
+
+    const ssao = new SSAO2RenderingPipeline(
+        "ssao2",
+        scene,
+        { ssaoRatio: 0.5, blurRatio: 1.0 },
+        [camera],
+    );
+    ssao.radius = 1.6;
+    ssao.totalStrength = 1.1;
+    ssao.samples = 16;
+    ssao.maxZ = 100;
+    ssao.expensiveBlur = true;
+    return ssao;
+}
+```
+
+Dispose with `ssao.dispose(true)` when tearing down the scene so the underlying geometry/pre-pass
+buffers are released.
+
+### 6. Common mistakes
+
+- Using `HighlightLayer` without `{ stencil: true }` in `Engine` / `WebGPUEngine` options—it fails
+  silently and renders no rim.
+- Importing `*.pure` paths for `DefaultRenderingPipeline`, `GlowLayer`, `HighlightLayer`, or
+  `SSAO2RenderingPipeline` without registering their side effects, causing missing scene components.
+- Enabling `DefaultRenderingPipeline` with `hdr = false` and expecting bright emissive surfaces to
+  bloom selectively—without HDR (`true`), colors clamp to `1.0` before the bloom threshold runs.
+- Setting `bloomThreshold` too low (e.g. `0.2`) on a bright white website scene so every lit
+  surface washes out into fog. Keep `bloomThreshold >= 0.75` for clean selective highlights.
+- Calling `SelectionOutlineLayer.addMesh` (which does not exist)—use `addSelection(mesh)` and
+  `clearSelection()`.
+- Using opaque full-screen post-processes like heavy vignette or SSAO over a transparent website
+  canvas without checking alpha preservation (`clearColor.a = 0`).
+
+### Where to go next
+
+- `babylonjs-materials-lighting`: PBR emissive strength, tone mapping, IBL, and shadows.
+- `babylonjs-shaders-and-compute`: custom WGSL/GLSL `PostProcess` passes and `MaterialPluginBase`.
+- `web-3d-visual-polish`: look-dev order, glass/iridescence recipes, and SSR.
+- `web-3d-website-backgrounds`: transparent canvases, shadow catchers, and website hero headers.
 
 ---
 

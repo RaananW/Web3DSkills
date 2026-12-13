@@ -28,3 +28,10 @@ cases:
     expect:
       engine: lite
       uses: [createCustomPostProcessTask]
+  - id: selective-glow-and-chromatic-aberration
+    prompt: >
+      Chain selective emissive glow on specific hero meshes with subtle radial chromatic aberration
+      onto the swapchain in Babylon Lite using frame-graph post-process tasks.
+    expect:
+      engine: lite
+      uses: [createRenderTarget, createRenderTask, createGlowPostProcessTask, createChromaticAberrationPostProcessTask]

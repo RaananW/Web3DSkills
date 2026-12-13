@@ -33,3 +33,10 @@ cases:
       uses: [createClusteredLightContainer, addClusteredLightContainer]
       usesAny:
         - [createClusteredPointLight, createClusteredSpotLight]
+  - id: invisible-shadow-catcher
+    prompt: >
+      Create an invisible shadow-catcher floor plane in Babylon Lite so a floating 3D object casts
+      a soft tinted shadow directly over a transparent webpage canvas without showing the plane.
+    expect:
+      engine: lite
+      uses: [createGround, createPbrMaterial, setShadowOnly]

@@ -234,6 +234,7 @@ Call `scene.dispose()` alone to drop one scene and keep the engine.
 - `babylonjs-asset-loading`: asset containers, loader options, Draco/KTX2/meshopt decoders,
   environments, splats and export.
 - `babylonjs-materials-lighting`: PBR, textures, image-based lighting, lights and shadows.
+- `babylonjs-postprocess`: HDR bloom, tone mapping, GlowLayer, HighlightLayer, SelectionOutlineLayer, and SSAO2.
 - `babylonjs-shaders-and-compute`: WGSL/GLSL shader materials, material plugins, Node Material, compute.
 - `babylonjs-animation`, `babylonjs-physics`, `babylonjs-audio`, `babylonjs-particles` and
   `babylonjs-navigation`: clips/blending, Havok Physics V2, Audio V2, CPU/GPU/Node particles, and
