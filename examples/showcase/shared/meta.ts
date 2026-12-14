@@ -8,7 +8,10 @@ export interface ExampleMeta {
         | "csg-sculptor"
         | "physics-forge"
         | "indirect-swarm"
-        | "hero-header";
+        | "hero-header"
+        | "archipelago"
+        | "neo-kyoto"
+        | "canyon-outpost";
     title: string;
     model: string;
     modelId: string;
@@ -180,6 +183,73 @@ export const EXAMPLES: Record<ExampleMeta["id"], ExampleMeta> = {
         prompt: "Build an interactive 3D CSG Boolean Sculpting Workshop in Babylon Lite where users carve, intersect, or fuse a studio sculpture in real time on a grounded pedestal. Include three base solids (Box, Sphere, Cylinder), four cutter shapes (Sphere, Cylinder, Box, Cross-Bore), Subtract / Intersect / Union boolean operations, live X/Y/Z offset and cutter-scale sliders, Randomize Cut, Orbit Cutter animation, and an X-Ray Cutter Preview toggle. Style the sculpted solid with four studio PBR materials (Brushed Titanium with anisotropy, Clearcoat Emerald, Warm Bronze, Iridescent Obsidian), lit by procedural sky IBL, a 3-point rig, PCF shadows, and subtle SSAO. Add smooth interruptible Hero / Top Cut / Close-Up camera presets, live vertex/triangle/operation/timing stats, and one-click GLB export of the sculpted solid alone.",
         sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/csg-sculptor",
         path: "./csg-sculptor/",
+    },
+    archipelago: {
+        id: "archipelago",
+        title: "Archipelago Dawn — Procedural Island World",
+        model: "GPT-6.3 Astra",
+        modelId: "gpt-6.3-astra",
+        engine: "Babylon Lite 1.44.0 (WebGPU + CSM Shadows + Far-Field Volumetric Fog + WGSL Ocean + Audio)",
+        skills: [
+            "babylon-core-rules",
+            "lite-scene-composition",
+            "lite-wgsl-shaders",
+            "lite-lights-shadows",
+            "lite-performance",
+            "lite-audio",
+            "web-3d-controls-and-cameras",
+            "web-3d-visual-polish",
+            "web-3d-app-integration",
+        ],
+        mcpTools: ["search_babylon_lite_api", "get_babylon_lite_api", "validate_wgsl"],
+        prompt: "Procedurally generate a full, explorable multi-island volcanic archipelago world in Babylon Lite with zero external assets: multi-octave heightfield terrain with biome shading (wet sand, mossy cliffs, alpine rock, snow peaks), a custom WGSL ocean with animated Gerstner waves, shore foam, and Fresnel sky reflections, 3,000+ GPU-culled thin-instanced pines, boulders, ruins, and lighthouse beacons with automatic LOD partners, Cascaded Shadow Maps (CSM), far-field volumetric height fog with sun shafts and dust motes, a banked free-flight camera (WASD/mouse/scenic autopilot tour), a live Time-of-Day slider (Dawn to Moonlit), and procedural 3D spatial surf/wind/lighthouse audio.",
+        sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/archipelago",
+        path: "./archipelago/",
+    },
+    "neo-kyoto": {
+        id: "neo-kyoto",
+        title: "Neo-Kyoto Rain District — Procedural Cyberpunk City",
+        model: "GPT-6.3 Astra",
+        modelId: "gpt-6.3-astra",
+        engine: "Babylon Lite 1.44.0 (WebGPU + Clustered Volumetric Lights + Selective Glow + WGSL)",
+        skills: [
+            "babylon-core-rules",
+            "lite-lights-shadows",
+            "lite-postprocess",
+            "lite-wgsl-shaders",
+            "lite-performance",
+            "lite-scene-composition",
+            "web-3d-controls-and-cameras",
+            "web-3d-visual-polish",
+            "web-3d-app-integration",
+        ],
+        mcpTools: ["search_babylon_lite_api", "get_babylon_lite_api", "validate_wgsl"],
+        prompt: "Procedurally generate a dense, multi-block cyberpunk rain district in Babylon Lite from a deterministic seed (with a Regenerate City button) and zero external assets: layered towers with setbacks, skybridges, elevated rail arches, rooftop spires, custom WGSL wet-puddle asphalt streets and animated holographic signage, 64+ clustered point and spot lights scattering directly through volumetric rain-mist fog and glowing rain/dust motes, selective HDR emissive glow and bloom, thousands of GPU-culled thin-instanced flying traffic vehicles streaming along sky-lanes, and switchable Street Walk, Rooftop Drone, and Guided Fly-Through cameras.",
+        sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/neo-kyoto",
+        path: "./neo-kyoto/",
+    },
+    "canyon-outpost": {
+        id: "canyon-outpost",
+        title: "Canyon Outpost — Floating-Origin World & Havok Rover",
+        model: "GPT-6.3 Astra",
+        modelId: "gpt-6.3-astra",
+        engine: "Babylon Lite 1.44.0 (WebGPU + Floating Origin + Havok Physics + CSM Shadows)",
+        skills: [
+            "babylon-core-rules",
+            "web-3d-large-worlds-and-crowds",
+            "lite-physics",
+            "lite-lights-shadows",
+            "lite-performance",
+            "lite-wgsl-shaders",
+            "lite-scene-composition",
+            "web-3d-controls-and-cameras",
+            "web-3d-visual-polish",
+            "web-3d-app-integration",
+        ],
+        mcpTools: ["search_babylon_lite_api", "get_babylon_lite_api", "validate_wgsl"],
+        prompt: "Procedurally generate a kilometre-scale Mars red-rock canyon world in Babylon Lite with zero external assets: carved mesas, canyon walls, braided dry riverbeds, solar-array and radar outposts placed kilometres apart, GPU-culled instanced rocks and structures, Cascaded Shadow Maps (CSM), warm sunlit volumetric dust haze, and true floating-origin world-shift precision (with a live Floating-Origin vs. Naive-Origin toggle and shift readout). Include a drivable Babylon Lite Havok-physics rover (WASD drive, boost/jump, beacon launcher), a free-fly scout camera mode, an optional Havok physics debug wireframe toggle, and instant warp buttons between distant outpost waypoints.",
+        sourceUrl: "https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/canyon-outpost",
+        path: "./canyon-outpost/",
     },
 };
 

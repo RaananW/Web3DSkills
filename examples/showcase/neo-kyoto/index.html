@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Neo-Kyoto Rain District — Web3DSkills Showcase</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../shared/showcase.css" />
+        <style>
+            :root {
+                color-scheme: dark;
+                --accent: #5df4ff;
+                --border-accent: #5df4ff77;
+                --bg-glass: rgba(6, 10, 26, 0.84);
+            }
+            .hud-dock {
+                width: 312px;
+                gap: 9px;
+                padding: 14px;
+                max-height: calc(100dvh - 96px);
+                overflow: auto;
+                border-top-color: var(--border-accent);
+            }
+            .hud-row { justify-content: space-between; }
+            .hud-title { font-size: 17px; letter-spacing: -0.035em; }
+            .hud-title::before {
+                content: "";
+                display: inline-block;
+                width: 4px;
+                height: 13px;
+                margin-right: 9px;
+                background: linear-gradient(var(--accent) 50%, #ff418e 50%);
+            }
+            label { color: #b4c2db; font-size: 12px; }
+            select { width: 174px; padding: 5px 8px !important; }
+            .hud-btn, button.pill, input { cursor: pointer; }
+            .hud-btn { font-size: 12px; background: #182139; border-radius: 7px; }
+            .hud-slider { grid-template-columns: 86px 1fr 36px; }
+            #lens { vertical-align: middle; accent-color: var(--accent); margin: 0 4px 2px 0; }
+            #regenerate { color: var(--accent); border-color: var(--border-accent); }
+            #hint { font-size: 11.5px; }
+            .stats { padding-top: 9px; border-top: 1px solid var(--border); gap: 4px; }
+            .stats span { font: 10px var(--mono); color: var(--text-muted); }
+            .stats output { display: block; font-size: 12px; color: #d6f8ff; margin-top: 3px; }
+            #loading {
+                position: fixed;
+                top: 45%;
+                width: 100%;
+                text-align: center;
+                color: var(--accent);
+                font: 12px var(--mono);
+                letter-spacing: 0.16em;
+            }
+            @media (max-width: 660px), (max-height: 520px) {
+                .topbar { inset: 8px 8px auto; gap: 4px; flex-wrap: wrap; }
+                .topbar-group { gap: 4px; }
+                .pill, .badge, .model-pill { padding: 5px 7px; font-size: 10px; }
+                .hud-dock { left: 8px; bottom: 8px; padding: 10px; gap: 6px; }
+            }
+        </style>
+    </head>
+    <body class="demo-page">
+        <canvas id="renderCanvas" class="viewport-canvas" tabindex="0" aria-label="Neo-Kyoto at night" aria-describedby="hint"></canvas>
+        <header class="topbar">
+            <div class="topbar-group">
+                <a class="pill" href="../">← All Examples</a>
+                <span class="badge ok">Babylon Lite · WebGPU</span>
+                <span class="model-pill astra"><span class="dot"></span>GPT-6.3 Astra</span>
+            </div>
+            <div class="topbar-group">
+                <button type="button" class="pill" data-open-meta>Prompt &amp; Skills</button>
+                <a class="pill" href="https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/neo-kyoto" target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+        </header>
+        <div id="loading" role="status">IGNITING NEON…</div>
+        <aside class="hud-dock" aria-label="District controls">
+            <h1 class="hud-title">Neo-Kyoto Rain District</h1>
+            <label class="hud-row">Camera
+                <select id="camera" class="hud-btn">
+                    <option value="guide">Guided Fly-Through</option>
+                    <option value="drone">Rooftop Drone</option>
+                    <option value="walk">Street Walk</option>
+                </select>
+            </label>
+            <p id="hint" class="hud-subtitle" aria-live="polite"></p>
+            <label class="hud-row">Neon Mood
+                <select id="mood" class="hud-btn">
+                    <option>Cyber Magenta/Cyan</option>
+                    <option>Amber Noir</option>
+                    <option>Electric Emerald</option>
+                </select>
+            </label>
+            <label class="hud-slider">Fog Density
+                <input id="density" type="range" min="0" max="100" value="42" />
+                <output id="fogValue" for="density">42%</output>
+            </label>
+            <div class="hud-row">
+                <label><input id="lens" type="checkbox" /> Chromatic Lens</label>
+                <button id="regenerate" class="hud-btn" type="button">Regenerate City</button>
+            </div>
+            <div class="hud-row stats">
+                <span>Seed<output id="seed"></output></span>
+                <span>Clustered Lights<output id="lights"></output></span>
+                <span>Traffic Instances<output id="traffic"></output></span>
+            </div>
+        </aside>
+        <div id="fallback" class="fallback-overlay" hidden>
+            <div class="fallback-card">
+                <h2 data-fallback-title>WebGPU Required</h2>
+                <p data-fallback-detail></p>
+            </div>
+        </div>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

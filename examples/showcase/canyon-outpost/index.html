@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Canyon Outpost — Web3DSkills Showcase</title>
+        <link rel="stylesheet" href="../shared/showcase.css" />
+        <style>
+            .demo-page { background: linear-gradient(#723f35, #eb9b5f 48%, #753921); }
+            .topbar .badge { background: #102623d9; }
+            #debug-layer, #exposure { position: fixed; inset: 0; pointer-events: none; }
+            #debug-layer { width: 100%; height: 100%; opacity: 0.53; }
+            #debug-layer[hidden] { display: block; width: 1px; height: 1px; opacity: 0; }
+            #exposure { background: #ffcf92; opacity: 0; }
+            #loading { position: fixed; top: 43%; width: 100%; text-align: center; font: 13px var(--mono); letter-spacing: .16em; }
+            .hud-dock {
+                --accent: #ffbd79;
+                width: 342px;
+                gap: 9px;
+                padding: 14px;
+                background: linear-gradient(115deg, #151b24f5, #201b1be6);
+                border-color: #facc9a52;
+                box-shadow: 0 12px 40px #24100c52;
+                max-height: calc(100dvh - 94px);
+                overflow-y: auto;
+            }
+            .hud-dock > header, .data, .metric { display: flex; justify-content: space-between; align-items: center; }
+            .hud-title { font-size: 18px; letter-spacing: -.04em; }
+            #site, .label, .warp small, #precision { font: 10px var(--mono); color: var(--accent); }
+            #site, .label { text-transform: uppercase; letter-spacing: .06em; }
+            .label { color: #c7c4c2; }
+            .data { border-block: 1px solid #ffffff24; padding-block: 8px; gap: 6px; flex-wrap: wrap; }
+            output { font: 12px var(--mono); color: #fff1e0; }
+            .metric { gap: 8px; }
+            .metric:first-child { width: 100%; }
+            .hud-row { display: grid; gap: 6px; grid-template-columns: 1fr 1fr; }
+            .warp { grid-template-columns: repeat(3, 1fr); }
+            .hud-btn { padding: 7px 3px; border-radius: 7px; font-size: 12px; }
+            .warp small { display: block; margin-top: 3px; color: #dbd0c7; }
+            .hud-dock .hud-btn[aria-pressed="true"] { background: #c974303b; color: #ffdaad; border-color: #f5ac6cba; }
+            #beacon { color: #a5fff3; }
+            #tips { font-size: 11px; color: #d0ccd1; margin: 0; line-height: 1.6; }
+            #precision:empty { display: none; }
+            #touch { display: none; }
+            @media (pointer: coarse) {
+                #touch { display: grid; position: fixed; right: 10px; bottom: 12px; gap: 4px; grid-template-columns: repeat(3, 44px); }
+                #touch button { touch-action: none; height: 44px; user-select: none; }
+            }
+            @media (max-width: 780px) {
+                .topbar { gap: 5px; flex-wrap: wrap; top: 8px; left: 8px; right: 8px; }
+                .topbar-group { gap: 5px; }
+                .pill, .topbar .model-pill, .topbar .badge { padding: 6px 8px; font-size: 10px; }
+                .hud-dock { left: 8px; bottom: 8px; padding: 9px; gap: 6px; max-height: 43dvh; }
+            }
+            @media (max-width: 515px) and (pointer: coarse) {
+                #touch { bottom: calc(43dvh + 16px); }
+                .hud-dock { width: calc(100% - 16px); max-width: none; }
+            }
+            @media (min-width: 516px) and (max-width: 960px) and (orientation: landscape) {
+                .hud-dock { width: 36vw; max-height: calc(100dvh - 90px); padding: 8px; gap: 6px; }
+                .hud-dock > header, .metric:first-child { flex-wrap: wrap; gap: 4px; }
+                .hud-title { font-size: 14px; }
+                .hud-btn, .label, #site { font-size: 10px; }
+                .hud-btn { padding: 6px 2px; }
+                output { font-size: 11px; }
+            }
+        </style>
+    </head>
+    <body class="demo-page">
+        <canvas id="renderCanvas" class="viewport-canvas" tabindex="0" aria-label="Canyon Outpost rover and scout camera" aria-describedby="tips"></canvas>
+        <canvas id="debug-layer" hidden aria-hidden="true"></canvas>
+        <div id="exposure"></div>
+        <div role="status" id="loading">ESTABLISHING UPLINK…</div>
+        <header class="topbar">
+            <div class="topbar-group">
+                <a class="pill" href="../">← All Examples</a>
+                <span class="badge ok">Babylon Lite · WebGPU</span>
+                <span class="model-pill astra"><span class="dot"></span>GPT-6.3 Astra</span>
+            </div>
+            <div class="topbar-group">
+                <button type="button" class="pill" data-open-meta>Prompt &amp; Skills</button>
+                <a class="pill" href="https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/canyon-outpost" target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+        </header>
+        <aside class="hud-dock" aria-label="Rover controls">
+            <header>
+                <h1 class="hud-title">Canyon Outpost</h1>
+                <span id="site">Alpha Ridge Base</span>
+            </header>
+            <div class="data">
+                <div class="metric"><span class="label">World km</span><output id="coords" aria-label="True world coordinates in kilometres, X Y Z">—</output></div>
+                <div class="metric"><span class="label">Speed</span><output id="speed">0 km/h</output></div>
+                <div class="metric"><span class="label">Origin shifts</span><output id="shifts">0</output></div>
+            </div>
+            <div class="hud-row warp" role="group" aria-label="Outpost warp">
+                <button class="hud-btn" data-site="0" aria-pressed="true">Alpha Ridge<small>0.0 km</small></button>
+                <button class="hud-btn" data-site="1" aria-pressed="false">Valles Relay<small>4.6 km</small></button>
+                <button class="hud-btn" data-site="2" aria-pressed="false">Olympus Solar<small>9.0 km</small></button>
+            </div>
+            <div class="hud-row">
+                <button class="hud-btn" id="beacon">Launch Beacon · F</button>
+                <button class="hud-btn" id="reset">Reset Rover · R</button>
+                <button class="hud-btn" id="origin" aria-pressed="true">Floating Origin · On</button>
+                <button class="hud-btn" id="debug" aria-pressed="false">Havok Debug · Off</button>
+                <button class="hud-btn" id="camera" aria-pressed="false">Rover Chase</button>
+                <button class="hud-btn" id="boost">Boost Jump · Space</button>
+            </div>
+            <div id="precision"></div>
+            <p id="tips">WASD / arrows to drive · Drag to orbit · Space to jump</p>
+        </aside>
+        <div id="touch" aria-label="Movement">
+            <span></span><button class="hud-btn" data-key="KeyW" aria-label="Forward">▲</button><span></span>
+            <button class="hud-btn" data-key="KeyA" aria-label="Left">◀</button>
+            <button class="hud-btn" data-key="KeyS" aria-label="Back">▼</button>
+            <button class="hud-btn" data-key="KeyD" aria-label="Right">▶</button>
+        </div>
+        <div id="fallback" class="fallback-overlay" hidden>
+            <div class="fallback-card">
+                <h2 data-fallback-title>WebGPU required</h2>
+                <p data-fallback-detail></p>
+                <a class="pill" href="../">← All Examples</a>
+            </div>
+        </div>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

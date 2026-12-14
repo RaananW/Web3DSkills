@@ -21,6 +21,9 @@
     "hic-transitions/**/*.ts",
     "hic-transitions/**/*.tsx",
     "csg-sculptor/**/*.ts",
+    "archipelago/**/*.ts",
+    "neo-kyoto/**/*.ts",
+    "canyon-outpost/**/*.ts",
     "physics-forge/**/*.ts",
     "indirect-swarm/**/*.ts",
     "vite.config.ts"

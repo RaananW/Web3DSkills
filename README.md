@@ -30,6 +30,9 @@ skills, and MCP tools used to generate it):
 
 | Example | Skills demonstrated | Model | Source |
 |---|---|---|---|
+| [Archipelago Dawn](https://raananw.github.io/Web3DSkills/archipelago/) | `lite-scene-composition`, `lite-wgsl-shaders`, `lite-lights-shadows`, `lite-performance`, `lite-audio`, `web-3d-controls-and-cameras`, `web-3d-visual-polish` (+ `validate_wgsl` MCP) | GPT-6.3 Astra | [`examples/showcase/archipelago`](examples/showcase/archipelago) |
+| [Neo-Kyoto Rain District](https://raananw.github.io/Web3DSkills/neo-kyoto/) | `lite-lights-shadows`, `lite-postprocess`, `lite-wgsl-shaders`, `lite-performance`, `web-3d-visual-polish` (+ `validate_wgsl` MCP) | GPT-6.3 Astra | [`examples/showcase/neo-kyoto`](examples/showcase/neo-kyoto) |
+| [Canyon Outpost](https://raananw.github.io/Web3DSkills/canyon-outpost/) | `web-3d-large-worlds-and-crowds`, `lite-physics`, `lite-lights-shadows`, `lite-performance`, `lite-wgsl-shaders` (+ `validate_wgsl` MCP) | GPT-6.3 Astra | [`examples/showcase/canyon-outpost`](examples/showcase/canyon-outpost) |
 | [3D Website Hero Header](https://raananw.github.io/Web3DSkills/hero-header/) | `web-3d-website-backgrounds`, `web-3d-visual-polish`, `lite-lights-shadows`, `lite-postprocess` | Gemini 4 Neon | [`examples/showcase/hero-header`](examples/showcase/hero-header) |
 | [HTML-in-Canvas Transitions Studio](https://raananw.github.io/Web3DSkills/hic-transitions/) | `web-3d-underglass-ui`, `web-3d-html-in-canvas` (+ `validate_wgsl` MCP) | Claude Opus 5.5 | [`examples/showcase/hic-transitions`](examples/showcase/hic-transitions) |
 | [Interactive CSG Boolean Sculptor](https://raananw.github.io/Web3DSkills/csg-sculptor/) | `lite-csg`, `lite-materials`, `lite-lights-shadows`, `web-3d-visual-polish`, `lite-asset-loading` | Claude Sonnet 5.5 | [`examples/showcase/csg-sculptor`](examples/showcase/csg-sculptor) |

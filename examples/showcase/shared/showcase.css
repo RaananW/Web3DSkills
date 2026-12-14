@@ -110,6 +110,11 @@ button.pill:hover {
     color: #a7f3d0;
 }
 
+.topbar .badge.ok {
+    background: rgba(6, 36, 28, 0.84);
+    backdrop-filter: blur(10px);
+}
+
 .badge.warn {
     background: rgba(245, 158, 11, 0.14);
     border-color: rgba(245, 158, 11, 0.45);
@@ -284,6 +289,10 @@ button.pill:hover {
 
 .model-pill.sonnet .dot {
     background: #fb7185;
+}
+
+.model-pill.astra .dot {
+    background: #fbbf24;
 }
 
 .mcp-chip {

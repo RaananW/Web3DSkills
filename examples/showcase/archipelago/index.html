@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Archipelago Dawn — Web3DSkills Showcase</title>
+        <link rel="stylesheet" href="../shared/showcase.css" />
+        <style>
+            .viewport-canvas { cursor: grab; }
+            .viewport-canvas:active { cursor: grabbing; }
+            .topbar .badge.ok { background: rgba(6, 49, 47, 0.82); }
+            .hud-dock {
+                width: 360px;
+                max-height: 60dvh;
+                overflow: auto;
+                gap: 8px;
+                padding: 12px;
+                background: rgba(6, 22, 32, 0.82);
+            }
+            .hud-row { gap: 5px; }
+            .hud-btn { flex: 1; padding: 7px 4px; font-size: 11.5px; white-space: nowrap; }
+            .hud-btn[aria-pressed="true"] { border-color: #78e6de; background: #20636890; }
+            .hud-title { flex: 1; letter-spacing: -0.02em; font-size: 17px; }
+            #audio { flex: none; padding-inline: 10px; }
+            .hud-slider { grid-template-columns: auto 1fr 42px; color: #d5e1e8; }
+            .hud-slider input[type="range"] { accent-color: #ffbe82; }
+            #telemetry { font: 11px var(--mono); color: #8ae7db; }
+            .hud-subtitle { font-size: 11px; color: #c1cdd5; }
+            #loading {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                background: linear-gradient(#27466b, #f2a979 55%, #207279 56%, #092435);
+                font: 12px var(--mono);
+                text-shadow: 0 1px 5px #000;
+                letter-spacing: 0.14em;
+                pointer-events: none;
+            }
+            @media (max-width: 680px) {
+                .topbar { top: 8px; left: 8px; right: 8px; align-items: flex-start; }
+                .topbar-group { gap: 4px; flex-direction: column; align-items: flex-start; }
+                .topbar-group:last-child { align-items: flex-end; }
+                .topbar .pill, .topbar .badge, .topbar .model-pill { font-size: 10px; padding: 5px 8px; }
+                .hud-dock { left: 8px; bottom: 8px; max-width: calc(100vw - 16px); }
+                .hud-btn { font-size: 10px; }
+            }
+        </style>
+    </head>
+    <body class="demo-page">
+        <canvas id="renderCanvas" class="viewport-canvas" tabindex="0" aria-label="Archipelago Dawn flight" aria-describedby="guide"></canvas>
+        <div id="loading" role="status">CHARTING THE ISLANDS…</div>
+        <header class="topbar">
+            <div class="topbar-group">
+                <a class="pill" href="../">← All Examples</a>
+                <span class="badge ok">Babylon Lite · WebGPU</span>
+                <span class="model-pill astra"><span class="dot"></span>GPT-6.3 Astra</span>
+            </div>
+            <div class="topbar-group">
+                <button type="button" class="pill" data-open-meta>Prompt &amp; Skills</button>
+                <a class="pill" href="https://github.com/RaananW/Web3DSkills/tree/main/examples/showcase/archipelago"
+                   target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+        </header>
+        <aside class="hud-dock" aria-label="Flight controls">
+            <div class="hud-row">
+                <h1 class="hud-title">Archipelago Dawn</h1>
+                <button type="button" class="hud-btn" id="audio" disabled aria-pressed="false">Enable Audio</button>
+            </div>
+            <div id="telemetry">Preparing flight…</div>
+            <div class="hud-row" role="group" aria-label="Camera">
+                <button class="hud-btn" data-mode="tour" aria-pressed="true">Scenic Autopilot</button>
+                <button class="hud-btn" data-mode="free" aria-pressed="false">Free Flight</button>
+                <button class="hud-btn" data-mode="orbit" aria-pressed="false">Overview Orbit</button>
+            </div>
+            <label class="hud-slider">Time of day
+                <input id="hour" type="range" min="6" max="22" step="0.05" value="6.5" />
+                <output for="hour">06:30</output>
+            </label>
+            <div class="hud-row" role="group" aria-label="Light presets">
+                <button class="hud-btn" data-hour="6.5" aria-pressed="true">Dawn</button>
+                <button class="hud-btn" data-hour="12" aria-pressed="false">High Noon</button>
+                <button class="hud-btn" data-hour="18" aria-pressed="false">Golden Sunset</button>
+                <button class="hud-btn" data-hour="22" aria-pressed="false">Moonlit</button>
+            </div>
+            <p class="hud-subtitle" id="guide">Drag to look · WASD / arrows to fly · Space / Shift to climb or descend · Q / E to bank · Scroll to zoom in orbit</p>
+        </aside>
+        <div id="fallback" class="fallback-overlay" hidden>
+            <div class="fallback-card">
+                <h2 data-fallback-title>WebGPU required</h2>
+                <p data-fallback-detail></p>
+            </div>
+        </div>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>
