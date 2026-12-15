@@ -29,3 +29,10 @@ cases:
     expect:
       engine: lite
       uses: [createCanvasHosts, mountCanvasApp, Surface, Presence, useGPUHost]
+  - id: effect-transition-handover
+    prompt: Swap two interactive HTML-in-Canvas panels in Underglass on a single GPU clock using built-in shader transition effects (such as burning one panel out while bringing the next in through an iris aperture), with automatic plain-DOM fallback.
+    expect:
+      engine: lite
+      usesAny:
+        - [burnTransition, irisTransition, dissolveTransition, glitchTransition, genieTransition, foldTransition]
+        - [createCanvasHosts, mountApplicationModule, mountCanvasApp]

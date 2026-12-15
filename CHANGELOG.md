@@ -8,7 +8,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as defined in
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
 ### Added
+- Three procedural 3D world showcase demos authored with GPT-6.3 Astra: **Sunken Archipelago**
+  (`examples/showcase/archipelago`), **Neo-Kyoto Rain Alley** (`examples/showcase/neo-kyoto`), and
+  **Red Canyon Outpost** (`examples/showcase/canyon-outpost`).
 - External-contributor CI pipelines and guardrails:
   - PR `packages` (build + pack + offline `pnpm smoke:published --local --skip-registry`), `showcase`
     (`pnpm build:showcase`), and `compat` (Node 22 Linux + Node 24 Windows `pnpm test`) jobs plus
@@ -21,7 +26,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as defined in
 - `CHANGELOG.md` and explicit SemVer/stability contract covering skill names, CLI commands/flags,
   MCP tool/resource/prompt contracts, and `preview` skill policy (`CONTRIBUTING.md`, `README.md`).
 - Preview stability metadata (`metadata.stability: "preview"`) and upstream-tracking notes on
-  `web-3d-underglass-ui` and `web-3d-html-in-canvas`.
+  `web-3d-html-in-canvas` (tracking the evolving WICG HTML-in-Canvas browser standard).
 - Published package smoke-test runner (`pnpm smoke:published`) that exercises the published
   `web3d-skills` CLI across all targets and `web3d-skills-mcp` over real stdio MCP.
 - Upgraded `tools/run-evals.ts` (`pnpm eval`) to discover the macOS Copilot SDK CLI binary, link
@@ -29,6 +34,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as defined in
   optional `--min-pass-rate` release gate.
 
 ### Changed
+- Upgraded `@underglass/core` and `@underglass/react` from `0.9.0` to stable `1.1.0` (`1.0.0`
+  SemVer stability + `1.1.0` `effectTransition`, `effectHandover`, 12 built-in transition effects,
+  `defineTransitionEffect`, `<Presence>` effect transitions, and `CanvasState` types) across the
+  workspace and showcase demos; graduated `web-3d-underglass-ui` from `preview` to stable and
+  updated `web-3d-underglass-ui` and `babylon-core-rules` for the `1.1.0` API.
 - Upgraded `@underglass/html-in-canvas-polyfill` from `0.5.0` to stable `1.0.0` in the workspace and
   showcase app, and updated `web-3d-html-in-canvas` and `web-3d-underglass-ui` for `1.0.0`
   cross-browser, SSR-safe, SVG/shadow-root, and worker-transfer capabilities.

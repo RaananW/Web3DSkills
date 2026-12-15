@@ -45,14 +45,14 @@ importers:
         specifier: ^7.8.0
         version: 7.8.0
       '@underglass/core':
-        specifier: 0.9.0
-        version: 0.9.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
+        specifier: 1.1.0
+        version: 1.1.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
       '@underglass/html-in-canvas-polyfill':
         specifier: 1.0.0
         version: 1.0.0
       '@underglass/react':
-        specifier: 0.9.0
-        version: 0.9.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.1.0
+        version: 1.1.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@webgpu/types':
         specifier: ^0.1.74
         version: 0.1.74
@@ -93,14 +93,14 @@ importers:
         specifier: 1.44.0
         version: 1.44.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
       '@underglass/core':
-        specifier: 0.9.0
-        version: 0.9.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
+        specifier: 1.1.0
+        version: 1.1.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
       '@underglass/html-in-canvas-polyfill':
         specifier: 1.0.0
         version: 1.0.0
       '@underglass/react':
-        specifier: 0.9.0
-        version: 0.9.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.1.0
+        version: 1.1.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -255,8 +255,8 @@ packages:
       '@babylonjs/lite':
         optional: true
 
-  '@babylonjs/lite@1.39.2':
-    resolution: {integrity: sha512-X6ic8KzH9la+D553+FbVfwCkiXkrgj7nqkWroqbc9LS0ruVJ4QGfK14K8k/2wEo7D/SQFRtPH9h+cM1KQv2YMQ==}
+  '@babylonjs/lite@1.44.0':
+    resolution: {integrity: sha512-P3+yJBu0sHhWZ6UK7A+c5ZcJWThMRS3D5sbPybYFWh1qT0SFpz7rk4QRHBgSJPdm8+nEDEJerKxW3Q+vW9DszQ==}
     peerDependencies:
       '@babylonjs/havok': ^1.3.0
       '@webgpu/types': ^0.1.52
@@ -266,8 +266,8 @@ packages:
       '@webgpu/types':
         optional: true
 
-  '@babylonjs/lite@1.44.0':
-    resolution: {integrity: sha512-P3+yJBu0sHhWZ6UK7A+c5ZcJWThMRS3D5sbPybYFWh1qT0SFpz7rk4QRHBgSJPdm8+nEDEJerKxW3Q+vW9DszQ==}
+  '@babylonjs/lite@1.45.0':
+    resolution: {integrity: sha512-wOGkS4X2qzDtbU6p4wXnMmTrqwbuLYcuaPv5PshtO43YDRb4NDd26OaL8Fe25eg1AsKoMqhVuxuAfbq0uY54YQ==}
     peerDependencies:
       '@babylonjs/havok': ^1.3.0
       '@webgpu/types': ^0.1.52
@@ -1336,14 +1336,14 @@ packages:
   '@types/webxr@0.5.24':
     resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
-  '@underglass/core@0.9.0':
-    resolution: {integrity: sha512-w4Xew6Idfx2MeGswjYkpImT45NA8budIgki489ulyEKlv0Hi7mx9VCJaaw7FQ74Dl/D8xY2rCthYA6qmX/WgFw==}
+  '@underglass/core@1.1.0':
+    resolution: {integrity: sha512-pdBtYdxNkkWJRO1lC3/7Bo7SLHs8wx2HYh8et+nAnOjiA3dmEF2noi7GIg+Mb4i9GQqy4iJJhpAZxHIRQrgmLg==}
 
   '@underglass/html-in-canvas-polyfill@1.0.0':
     resolution: {integrity: sha512-mhyeJXlzcaMCFF2U2QHUZ5nirGiTjhMh6QPKgiosXXGUrHY/k/aEs4CTCFGMsFAzPwnQYBgBO0aWQP6uwvOhsw==}
 
-  '@underglass/react@0.9.0':
-    resolution: {integrity: sha512-fipmg4KpVEY3S+iWzShbkQW41caBC1qb5GouKo81S1qbVEVLaVtAsy4WvWTXTfAC/U0CsPHqpQWsXLODbgO/ug==}
+  '@underglass/react@1.1.0':
+    resolution: {integrity: sha512-CPVnICjy262GDVem0ue3YJp0uKC+cEa78EYggaVvNoePM9msxbwDm+rivoIQv33RTFsJs4dUNETeFQ6L3YXRMw==}
     peerDependencies:
       react: ^18.3.1 || ^19.0.0
       react-dom: ^18.3.1 || ^19.0.0
@@ -2190,14 +2190,14 @@ snapshots:
     optionalDependencies:
       '@babylonjs/lite': 1.44.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
 
-  '@babylonjs/lite@1.39.2(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)':
+  '@babylonjs/lite@1.44.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)':
     dependencies:
       '@types/webxr': 0.5.24
     optionalDependencies:
       '@babylonjs/havok': 1.3.14
       '@webgpu/types': 0.1.74
 
-  '@babylonjs/lite@1.44.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)':
+  '@babylonjs/lite@1.45.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)':
     dependencies:
       '@types/webxr': 0.5.24
     optionalDependencies:
@@ -3671,9 +3671,9 @@ snapshots:
 
   '@types/webxr@0.5.24': {}
 
-  '@underglass/core@0.9.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)':
+  '@underglass/core@1.1.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)':
     dependencies:
-      '@babylonjs/lite': 1.39.2(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
+      '@babylonjs/lite': 1.45.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
       '@types/webxr': 0.5.24
     transitivePeerDependencies:
       - '@babylonjs/havok'
@@ -3681,9 +3681,9 @@ snapshots:
 
   '@underglass/html-in-canvas-polyfill@1.0.0': {}
 
-  '@underglass/react@0.9.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@underglass/react@1.1.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@underglass/core': 0.9.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
+      '@underglass/core': 1.1.0(@babylonjs/havok@1.3.14)(@webgpu/types@0.1.74)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:

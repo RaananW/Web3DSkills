@@ -124,9 +124,8 @@ Starting with `1.0.0`, `web3d-skills` and `web3d-skills-mcp` follow [Semantic Ve
 - **Fixes and refinements (patch version bump):** wording clarifications, bug fixes, showcase
   updates, and upstream bug-fix/patch re-verifications.
 - **Preview skills (`metadata.stability: "preview"`):** skills that track pre-1.0 upstream APIs or
-  evolving browser standards—currently `web-3d-underglass-ui` (`@underglass/*` `0.9.x`) and
-  `web-3d-html-in-canvas` (WICG HTML-in-Canvas)—may revise guidance in minor releases as their
-  upstream APIs stabilize.
+  evolving browser standards—currently `web-3d-html-in-canvas` (WICG HTML-in-Canvas)—may revise
+  guidance in minor releases as their upstream APIs stabilize.
 
 Every release must summarize user-visible changes in [`CHANGELOG.md`](CHANGELOG.md).
 

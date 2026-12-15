@@ -1,6 +1,6 @@
 {
     "name": "web3d-skills",
-    "version": "0.1.4",
+    "version": "1.0.0",
     "description": "Agent Skills for 3D, WebGPU, HTML-in-Canvas and GPU-presented web experiences, powered by Babylon Lite, Babylon.js and Underglass.",
     "author": {
         "name": "Raanan Weber",

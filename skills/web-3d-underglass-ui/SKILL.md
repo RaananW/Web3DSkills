@@ -1,60 +1,49 @@
 ---
 name: web-3d-underglass-ui
-description: Default framework for HTML-in-Canvas (HIC) on the web — build GPU-presented interactive web UIs, smooth GPU transitions (`transition`, `transitionGroup`, `<Presence>` enter/exit), 3D perspective tilt, and built-in or custom WGSL shader effects (`ripple`, `chromatic`, `dissolve`, `defineEffect`) with Underglass (`@underglass/react`, `@underglass/vue`, `@underglass/core`, `@underglass/ui`, `@underglass/html-in-canvas-polyfill`) powered by Babylon Lite. Keeps one live DOM/React/Vue tree with native focus, inputs, forms, selection, accessibility, contrast-protected Strata 3D UI materials, and automatic plain-DOM fallback. Use when building any HTML-in-Canvas UI, card/panel/view transition, ripple/dissolve/chromatic or custom WGSL shader effect on HTML elements, 3D-tilted web interface, or GPU-accelerated React/Vue/DOM app.
+description: Default framework for HTML-in-Canvas (HIC) on the web — build GPU-presented interactive web UIs, smooth GPU transitions (`transition`, `transitionGroup`, `effectTransition`, `effectHandover`, `<Presence>` enter/exit), 3D perspective tilt, and built-in or custom WGSL shader effects (`ripple`, `chromatic`, `dissolve`, `defineEffect`, `defineTransitionEffect`, and 12 built-in transition effects) with stable Underglass 1.x (`@underglass/react`, `@underglass/vue`, `@underglass/core`, `@underglass/ui`, `@underglass/html-in-canvas-polyfill`) powered by Babylon Lite. Keeps one live DOM/React/Vue tree with native focus, inputs, forms, selection, accessibility, contrast-protected Strata 3D UI materials, and automatic plain-DOM fallback. Use when building any HTML-in-Canvas UI, card/panel/view transition or handover, ripple/dissolve/burn/iris/glitch/genie/fold or custom WGSL shader effect on HTML elements, 3D-tilted web interface, or GPU-accelerated React/Vue/DOM app.
 license: Apache-2.0
 metadata:
   engine: both
-  stability: "preview"
   babylon-lite: ">=1.44.0 <1.45.0"
   babylonjs: ">=9.39.0 <9.40.0"
-  last-verified: "2026-12-13"
+  last-verified: "2026-12-15"
 ---
 
 # GPU-Presented Web UI & HTML-in-Canvas Transitions with Underglass
 
-> **Preview stability:** This skill tracks pre-1.0 upstream Underglass APIs (`@underglass/*`
-> `0.9.x`) and the evolving WICG HTML-in-Canvas standard (`@underglass/html-in-canvas-polyfill` is
-> stable `1.0.x`). Its API guidance may be updated in minor releases as Underglass reaches `1.0`.
-
-**Underglass is the default framework for HTML-in-Canvas (HIC).** It presents your real React, Vue,
-or plain-DOM interface through a WebGPU canvas powered by `@babylonjs/lite` and the WICG
-**HTML-in-Canvas** API. There is no second UI tree and no cloned controls: native focus, typing,
-forms, text selection, scrollbars, and screen-reader semantics stay on your original elements, while
-the GPU handles composition, coordinated transitions (`transition`, `transitionGroup`,
-`<Presence>`), 3D tilt, built-in and custom WGSL shader effects (`ripple`, `chromatic`, `dissolve`,
-`defineEffect`), and physical surface lighting—with automatic plain-DOM fallback.
+**Underglass (`@underglass/*` `1.x`, SemVer-stable) is the default framework for HTML-in-Canvas
+(HIC).** Powered by `@babylonjs/lite` and WICG HTML-in-Canvas, it presents one live React, Vue, or
+plain-DOM tree through WebGPU—preserving native focus, inputs, forms, selection, and accessibility
+while adding GPU transitions, 3D tilt, WGSL shader effects, and Strata materials with automatic
+plain-DOM fallback.
 
 ## 1. When to use Underglass vs other 3D UI approaches
 
 | Need | Best skill |
 |---|---|
-| **Default for HTML-in-Canvas:** GPU transitions (`transition`, `transitionGroup`, `<Presence>` enter/exit), built-in or custom WGSL effects (`ripple`, `chromatic`, `dissolve`, `defineEffect`), 3D card/panel tilt, Strata 3D UI materials, or interactive web UI (buttons, forms, dialogs) with automatic DOM fallback | **This skill (`web-3d-underglass-ui`)** |
-| Non-interactive live HTML painted onto an arbitrary **3D mesh** (a monitor, billboard, or curved screen inside a larger 3D scene) | **`web-3d-html-in-canvas`** (`createHtmlTexture`) |
+| **Default for HTML-in-Canvas:** interactive web UI, GPU transitions/handovers, `<Presence>` enter/exit, 3D tilt, built-in/custom WGSL effects, or Strata materials with DOM fallback | **This skill (`web-3d-underglass-ui`)** |
+| Non-interactive HTML painted onto an arbitrary **3D mesh** (monitor, billboard, curved screen) | **`web-3d-html-in-canvas`** (`createHtmlTexture`) |
 | Plain HTML/CSS HUD floating over a 3D scene | **`lite-ui-and-overlays`** |
-| In-world 3D UI that must run on **WebGL2 / non-WebGPU browsers** | **`babylonjs-gui`** (`AdvancedDynamicTexture`) |
+| In-world 3D UI requiring **WebGL2 / non-WebGPU** browsers | **`babylonjs-gui`** (`AdvancedDynamicTexture`) |
 
 ## 2. The Underglass contract
 
-1. **One real control tree.** Never mirror state into a fake canvas widget. Your React/Vue/DOM
-   elements remain the single source of truth for events, focus, validation, and accessibility.
-2. **Starts in plain DOM; opt into GPU explicitly.** Mounting renders ordinary HTML immediately.
-   Calling `await controller.enable({ whenVisible: true })` runs a functional admission check
-   (capturing and testing a real click on the visible stage) and resolves to
-   `{ mode: "gpu" | "dom", reason }`.
-3. **Never throws for missing support.** If WebGPU or HTML-in-Canvas is unavailable—or if a rule
-   is violated at runtime—Underglass stays in or returns cleanly to plain DOM and reports the
-   exact `reason`.
-4. **Always pair `dispose()`.** Call `await controller.dispose()` then `hosts.remove()` on
-   teardown.
+1. **One real control tree.** Never mirror state into canvas widgets; original DOM elements remain
+   the single source of truth for events, focus, forms, and accessibility.
+2. **Starts in plain DOM; opt into GPU explicitly.** Mounting renders ordinary HTML immediately;
+   `await controller.enable({ whenVisible: true })` runs a functional admission check and resolves
+   to a `CanvasState` (`{ mode, reason, htmlInCanvas, ... }`).
+3. **Never throws for missing support.** Missing WebGPU/HIC or a runtime rule violation falls back
+   cleanly to plain DOM with an actionable `reason`.
+4. **Always pair `dispose()`.** Call `await controller.dispose()` then `hosts.remove()`.
 
 ## 3. Install and pick your package
 
-- **React 18.3+ / 19:** `@underglass/react` (re-exports host helpers, `defineEffect`, and core types)
+- **React 18.3+ / 19:** `@underglass/react` (re-exports host helpers, effect/transition helpers, and core types)
 - **Vue 3.5+:** `@underglass/vue`
 - **Plain DOM / custom framework:** `@underglass/core`
-- **Strata 3D design-language components:** `@underglass/ui` (57 tactile 3D components on top of
-  `@underglass/react` with `relief`, `objects`, and `instrument` materials)
-- **Optional HTML-in-Canvas polyfill (`1.0+`, SSR-safe):** `@underglass/html-in-canvas-polyfill`
+- **Strata 3D components:** `@underglass/ui` (`relief`, `objects`, and `instrument` materials)
+- **Optional HIC polyfill (`1.0+`, SSR-safe):** `@underglass/html-in-canvas-polyfill`
 
 ## 4. Mount an interactive app
 
@@ -148,47 +137,33 @@ export async function startReactApp(stage: HTMLElement) {
 
 ### Plain DOM (`@underglass/core`)
 
-Use `mountApplicationModule` and `compileStyle` when building without a UI framework:
+Use `mountApplicationModule` and `compileStyle` without a UI framework (see `assets/main.ts` for
+the complete runnable app):
 
 ```ts
 import {
     compileStyle,
     createCanvasHosts,
     mountApplicationModule,
-    type CanvasController,
+    type CanvasState,
 } from "@underglass/core";
 
 export async function startDomApp(stage: HTMLElement): Promise<{
-    controller: CanvasController;
+    outcome: CanvasState;
     dispose: () => Promise<void>;
 }> {
     const hosts = createCanvasHosts(stage);
     const controller = mountApplicationModule(
-        {
-            ...hosts,
-            onStatusChange: (status) => {
-                stage.dataset.gpuMode = status.mode;
-            },
-        },
+        { ...hosts, onStatusChange: (s) => { stage.dataset.gpuMode = s.mode; } },
         {
             mount({ container, enroll }) {
                 const card = document.createElement("section");
-                // Plain-DOM enroll() requires the `drawable` attribute on each enrolled root.
-                card.setAttribute("drawable", "");
+                card.setAttribute("drawable", ""); // Required for plain-DOM enroll()
                 Object.assign(
                     card.style,
-                    compileStyle(
-                        { x: 24, y: 24, width: 320, padding: 20, gap: 12, direction: "column" },
-                        { background: "#0f172a", color: "#f8fafc", radius: 16 },
-                        true,
-                    ),
+                    compileStyle({ x: 24, y: 24, width: 320, padding: 20 }, { background: "#0f172a", color: "#f8fafc", radius: 16 }, true),
                 );
-                const button = document.createElement("button");
-                button.type = "button";
-                button.textContent = "Pulse 3D Tilt";
-                card.append(button);
                 container.append(card);
-
                 const release = enroll({
                     id: "card",
                     element: card,
@@ -196,46 +171,22 @@ export async function startDomApp(stage: HTMLElement): Promise<{
                     transform: { tiltY: -8, perspective: 1400 },
                     origin: "center",
                 });
-
-                const onClick = () => {
-                    controller.transition("card", {
-                        keyframes: [
-                            { offset: 0, tiltY: -8, perspective: 1400 },
-                            { offset: 0.5, tiltY: 10, scaleX: 1.03, scaleY: 1.03, perspective: 1400 },
-                            { offset: 1, tiltY: -8, perspective: 1400 },
-                        ],
-                        timing: { duration: 420, easing: "ease-out" },
-                    });
-                };
-                button.addEventListener("click", onClick);
-
-                return () => {
-                    button.removeEventListener("click", onClick);
-                    release();
-                    card.remove();
-                };
+                return () => { release(); card.remove(); };
             },
         },
     );
 
-    await controller.enable({ whenVisible: true });
-
-    return {
-        controller,
-        dispose: async () => {
-            await controller.dispose();
-            hosts.remove();
-        },
-    };
+    const outcome = await controller.enable({ whenVisible: true });
+    return { outcome, dispose: async () => { await controller.dispose(); hosts.remove(); } };
 }
 ```
 
-`controller.enable()` resolves to `controller.state()` (an inline snapshot where
-`mode: "gpu" | "dom" | "admitting" | "disposed"`, plus `reason` and `htmlInCanvas`); infer its type
-or use `Awaited<ReturnType<CanvasController["enable"]>>` — there is no separate named outcome type
-exported from `@underglass/core`.
+`controller.enable()` and `controller.state()` return a `CanvasState` snapshot (exported from
+`@underglass/core` and `@underglass/react` with `CanvasAdmissionState`, `CanvasLayerState`, and
+`CanvasDiagnostics`). Core fields (`mode`, `reason`, `reasonCode`, `htmlInCanvas`, `admission`,
+`layers`) follow SemVer; inherited `CanvasDiagnostics` counters are for diagnostics only.
 
-## 5. Motion, 3D tilt, and presence
+## 5. Motion, 3D tilt, effect transitions, and presence
 
 Underglass computes one canonical transform matrix per layer and drives GPU sampling, browser
 native hit-testing, and ordinary DOM CSS from that same matrix:
@@ -243,21 +194,85 @@ native hit-testing, and ordinary DOM CSS from that same matrix:
 - **3D tilt with exact hit-testing:** set `tiltX` and/or `tiltY` (up to `±60` degrees) and
   `perspective` (default `1600` CSS px, minimum `100`). Clicking a button on a tilted card still
   hits the exact native DOM button.
-- **Imperative transitions:** `controller.transition(id, { keyframes, timing })` animates
+- **Imperative motion transitions:** `controller.transition(id, { keyframes, timing })` animates
   `x`, `y`, `rotation`, `scaleX`, `scaleY`, `opacity`, `tiltX`, `tiltY`, and `perspective`.
   `controller.transitionGroup(items, staggerMs)` coordinates up to 8 layers with a shared clock.
-- **Mount/unmount transitions (React):** wrap conditional children in
+- **GPU effect transitions (`effectTransition`) & handovers (`effectHandover`):** take an
+  interactive layer out or bring it in through a GPU shader effect without re-capturing or
+  re-uploading DOM textures per frame (content is inert while the transition runs):
+  - `controller.effectTransition(id, effect, { duration, delay?, easing?, direction? })`: `direction: "out"`
+    (default) ends with the layer gone and holds it hidden until removed, superseded, or cancelled
+    (preventing a 1-frame flash of old content on unmount); `direction: "in"` finishes with the
+    layer interactive. Calling it again with the same effect continues from the current progress.
+  - `controller.effectHandover(from, to, effect, { duration, delay?, easing?, offset? })`: takes
+    `from` out while bringing `to` in on one synchronized clock (`effect` is one `TransitionEffect`
+    or `{ out, in }`; `offset` shifts the arriving layer in ms—`0` moves together, `duration`
+    sequences them, negative starts the arriving layer first).
+  - **12 tree-shakable built-in transition effects** (exported from `@underglass/core`,
+    `@underglass/react`, and `@underglass/vue`): `dissolveTransition`, `burnTransition`,
+    `irisTransition`, `scanTransition`, `mosaicTransition`, `exposureTransition`,
+    `blindsTransition`, `waterTransition`, `pixelateTransition`, `glitchTransition`,
+    `genieTransition`, and `foldTransition`.
+  - **`defineTransitionEffect({ name, operations, parameters })`**: define custom transition
+    effects from 1–3 operations (built-in or `defineEffect`) parameterized by `progress` (`0` =
+    identity, `1` = gone).
+- **Mount/unmount transitions (React & Vue):** wrap conditional children in
   `<Presence id="panel" present={open} enter={...} exit={...} />` so exit motion finishes before
-  unmounting. End the `enter` keyframes on the layer's resting transform, keep tilted layers inside
-  the stage bounds even in hidden/exit poses, and guard `<Presence>` with an error boundary or gate
-  toggles on `gpu.state()` (it calls `transition()` synchronously, which throws during GPU admission
-  or while another transition already owns the layer).
+  unmounting. Both `enter` and `exit` accept either a keyframe `MotionDescriptor`
+  (`{ keyframes, timing }`) **or** an `EffectMotion` (`{ effect, duration, delay?, easing? }`).
+  When using keyframe motion, end `enter` keyframes on the layer's resting transform and keep tilted
+  layers inside the stage bounds; guard `<Presence>` with an error boundary or gate toggles on
+  `gpu.state()` (it starts transitions synchronously, which throws during GPU admission or while
+  another transition already owns the layer).
 - **Pointer-driven frames:** `controller.setTransform(id, transform)` batches updates per task;
   remember every omitted channel resets to identity (`0` for offsets/angles, `1` for scale/opacity).
   `setTransform` throws while an active `transition()` owns the layer, so skip or catch pointer tilt
   updates during transitions.
-- **Reduced motion & hidden tabs:** Underglass honors `prefers-reduced-motion` and pauses clocks
-  when the tab is hidden.
+- **Reduced motion & hidden tabs:** Underglass honors `prefers-reduced-motion` (completing effect
+  transitions immediately) and pauses clocks when the tab is hidden.
+
+```ts
+import {
+    burnTransition,
+    defineTransitionEffect,
+    irisTransition,
+    type CanvasController,
+    type CanvasState,
+} from "@underglass/core";
+
+export const softDissolve = defineTransitionEffect({
+    name: "soft-dissolve",
+    operations: [{ kind: "dissolve" }],
+    parameters: (progress) => [{ amount: progress, speed: 0 }],
+});
+
+export async function swapViews(
+    controller: CanvasController,
+    fromId: string,
+    toId: string,
+): Promise<CanvasState> {
+    const state: CanvasState = controller.state();
+    if (state.mode !== "gpu") return state;
+
+    const handover = controller.effectHandover(
+        fromId,
+        toId,
+        { out: burnTransition, in: irisTransition },
+        { duration: 480, offset: 120, easing: "ease-in-out" },
+    );
+    await handover.finished;
+    return controller.state();
+}
+
+export async function dismissLayer(controller: CanvasController, layerId: string) {
+    const run = controller.effectTransition(layerId, softDissolve, {
+        duration: 360,
+        easing: "ease-out",
+        direction: "out",
+    });
+    return run.finished;
+}
+```
 
 ## 6. WGSL shader effects and contrast-protected materials
 
@@ -376,34 +391,22 @@ export function installPolyfillIfNeeded(): {
 
 ## 8. Key rules to avoid fallback
 
-Read `references/rules-and-troubleshooting.md` for the full checklist. The rules that most often
-trigger a fallback to plain DOM are:
+Read `references/rules-and-troubleshooting.md` for the full checklist and reason-code table:
 
-- **Never overlap fixed headers, navbars, or floating chrome over the stage container** (especially
-  its top-left corner). Underglass runs functional hit-test and projective-tilt admission probes via
-  `document.elementFromPoint()` inside the stage; occluding chrome causes fallback with
-  `"Tilted layers require proven projective native hit testing"` or `"possibly occluded"`. Offset
-  the stage below fixed toolbars (e.g., `top: 58px` or a flex column layout).
-- Every enrolled layer must be a **direct child** of the Underglass root—never nest one layer
-  inside another. When using plain-DOM `mountApplicationModule`, set `el.setAttribute("drawable", "")`
-  on every enrolled root element (React `<Surface>` and `useSurfaceRef` set it automatically), and
-  set both `aria-hidden="true"` and `inert` on `decorative: true` elements (required for both plain
-  DOM and `useSurfaceRef({ decorative: true })`).
-- **Do not call `gpu.*` (`state`, `setTransform`, `setMaterial`, `setEffects`) synchronously in an
-  initial React mount `useEffect`**, or while `controller.enable()` is still admitting — wait until
-  `controller.enable()` resolves or `onStatusChange` reports `mode === "gpu"`.
-- Never write `transform`, `opacity`, or `transform-origin` directly on an enrolled layer root
-  (the runtime owns those properties while presenting on GPU).
-- Never put `z-index` on layers (paint and hit order follow DOM order).
-- Keep shadows and visual overflow inside each layer's box, and never place a tilted/rotated layer
-  inside an `overflow: hidden` or scrolling ancestor.
-- Put `<dialog>`, `popover`, `contenteditable`, and portal menus inside `NativeOverlay`.
-- Stay within layer budgets (default `32` layers / `2,000,000` **CSS pixels**, with the output
-  bitmap additionally capped at `4×` `budgets.pixels` in device pixels; raise `budgets.layers` up to
-  `64` and `budgets.pixels` when full-bleed backdrops run on large or Retina displays).
-- To distinguish native HTML-in-Canvas from the polyfill in a status badge, read `htmlInCanvas` from
-  the status returned by `await controller.enable(...)` (or from `install()`); `onStatusChange`
-  reports `mode` and `reason` without `htmlInCanvas`.
+- **Never occlude the stage** (especially its top-left corner) with fixed headers or navbars; offset
+  the stage so admission's `elementFromPoint()` probes succeed.
+- **Direct children only; never nest layers.** Plain-DOM `enroll()` needs `drawable=""` on each
+  layer root, and both plain-DOM and `useSurfaceRef({ decorative: true })` require `inert` and
+  `aria-hidden="true"`.
+- **Wait for mount & admission before calling `gpu.*`** (`state`, `setTransform`, `setMaterial`,
+  `setEffects`); pass initial transforms via `<Surface transform={...}>`.
+- **Don't touch runtime-owned CSS** (`transform`, `opacity`, `transform-origin`, or `z-index` on
+  enrolled roots), keep shadows inside the layer box, and keep tilted layers out of
+  `overflow: hidden` / scrolling ancestors.
+- **Put top-layer UI in `NativeOverlay`** (`<dialog>`, `popover`, `contenteditable`, portal menus).
+- **Stay within budgets** (default `32` layers / `2,000,000` CSS px, output bitmap capped at `4×` in
+  device px; raise `budgets` for large backdrops) and read `htmlInCanvas` from `enable()` / `state()`
+  rather than `onStatusChange`.
 
 ## 9. Runnable example
 

@@ -13,9 +13,9 @@
     "@babylonjs/core": "9.39.0",
     "@babylonjs/havok": "^1.3.14",
     "@babylonjs/lite": "1.44.0",
-    "@underglass/core": "0.9.0",
+    "@underglass/core": "1.1.0",
     "@underglass/html-in-canvas-polyfill": "1.0.0",
-    "@underglass/react": "0.9.0",
+    "@underglass/react": "1.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

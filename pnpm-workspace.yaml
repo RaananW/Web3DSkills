@@ -7,3 +7,6 @@ allowBuilds:
   webgpu: false
 minimumReleaseAgeExclude:
   - '@underglass/html-in-canvas-polyfill@1.0.0'
+  - '@underglass/core@1.1.0'
+  - '@underglass/react@1.1.0'
+  - '@babylonjs/lite@1.45.0'

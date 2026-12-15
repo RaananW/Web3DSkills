@@ -1,6 +1,6 @@
 {
   "name": "web3d-skills-mcp",
-  "version": "0.1.4",
+  "version": "1.0.0",
   "mcpName": "io.github.RaananW/web3d-skills",
   "description": "MCP server for Web3D Skills: version-accurate Babylon Lite API lookup, TypeScript and WGSL validation, skills as resources and workflow prompts.",
   "type": "module",

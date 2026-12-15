@@ -4,7 +4,7 @@
             "command": "npx",
             "args": [
                 "-y",
-                "web3d-skills-mcp@0.1.4"
+                "web3d-skills-mcp@1.0.0"
             ]
         }
     }
