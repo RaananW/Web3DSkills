@@ -4,7 +4,7 @@ description: Run Babylon Lite flow graphs (node-based behavior and visual script
 license: Apache-2.0
 metadata:
   engine: lite
-  babylon-lite: ">=1.43.0 <1.45.0"
+  babylon-lite: ">=1.43.0 <1.49.0"
   last-verified: "2026-12-09"
 ---
 
