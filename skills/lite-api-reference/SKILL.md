@@ -4,9 +4,9 @@ description: Exact public API of Babylon Lite (@babylonjs/lite) - every exported
 license: Apache-2.0
 metadata:
   engine: lite
-  babylon-lite: ">=1.44.0 <1.45.0"
+  babylon-lite: ">=1.48.0 <1.49.0"
   range-policy: "pinned"
-  last-verified: "2026-12-09"
+  last-verified: "2026-12-19"
 ---
 
 # Babylon Lite API reference

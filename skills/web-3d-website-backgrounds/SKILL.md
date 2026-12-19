@@ -4,7 +4,7 @@ description: Add 3D backgrounds, hero headers, floating transparent-canvas 3D mo
 license: Apache-2.0
 metadata:
   engine: both
-  babylon-lite: ">=1.44.0 <1.45.0"
+  babylon-lite: ">=1.44.0 <1.49.0"
   babylonjs: ">=9.39.0 <10.0.0"
   last-verified: "2026-12-10"
 ---

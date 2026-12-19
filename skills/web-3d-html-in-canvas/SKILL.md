@@ -5,8 +5,8 @@ license: Apache-2.0
 metadata:
   engine: both
   stability: "preview"
-  babylon-lite: ">=1.44.0 <1.45.0"
-  babylonjs: ">=9.39.0 <9.40.0"
+  babylon-lite: ">=1.44.0 <1.49.0"
+  babylonjs: ">=9.39.0 <9.41.0"
   last-verified: "2026-12-13"
 ---
 

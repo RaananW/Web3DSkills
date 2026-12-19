@@ -1,9 +1,10 @@
 # @babylonjs/lite API: engine
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Functions
 
+- `captureEngineGpuErrors<T>(engine: EngineContext, callback: () => T): Promise<EngineGpuErrorCapture<T>>` — Run a synchronous callback inside validation, out-of-memory and internal error scopes on the engine's current device and report what its GPU commands raised.
 - `captureScreenshot(surface: SurfaceContext): Promise<Screenshot>` — Capture the current canvas backbuffer of a `SurfaceContext` — the final presented frame (post-processing and all) with NO HTML/DOM overlay, since those are never drawn into the canvas.
 - `createDevice(options?: DeviceOptions): Promise<DeviceContext>` — Acquire a GPU device without a canvas or engine, e.g. while the rest of the app downloads.
 - `createEngine(canvas: RenderCanvas, options: EngineDeviceOptions): Promise<EngineContext>` — Create an engine that takes ownership of a device from `createDevice`.
@@ -21,6 +22,7 @@
 - `enableDeviceLostTextRecovery(engine: EngineContext, options?: DeviceLostRecoveryCallbacks): DeviceLostRecoveryHandle` — Enable best-effort WebGPU device-lost recovery for every registered TextRenderer.
 - `enableSurfaceResizeObserver(surface: SurfaceContext): () => void` — Cache a DOM surface's CSS dimensions with `ResizeObserver`, avoiding layout reads from the per-frame `resizeSurface` call.
 - `forceWebGpuDeviceLossForTesting(engine: EngineContext): void`
+- `getEngineAdapterInfo(engine: EngineContext): GPUAdapterInfo` — Identity of the adapter behind the engine's current device (vendor, architecture, fallback status), for diagnostics and capability reports.
 - `getEngineLimits(engine: EngineContext): GPUSupportedLimits` — The limits of the engine's current device, for sizing buffers, arrays and dispatches.
 - `getRenderingContextKind(context: RenderingContext_2): string` — Return a stable string identifying the concrete family of `context`.
 - `getRenderingContexts(surface: SurfaceContext): readonly RenderingContext_2[]` — Return the rendering contexts currently registered on `surface`, in render order.
@@ -57,6 +59,7 @@
 - `interface DeviceLostRecoveryHandle` — Idempotent handle returned by a public rendering-context recovery enabler.
 - `interface DeviceOptions` — Canvas-independent GPU acquisition settings, fixed for the device's lifetime.
 - `interface EngineDeviceOptions extends Omit<EngineOptions, "requiredLimits" | "device">` — Engine/surface settings for a device from createDevice; acquisition settings belong to createDevice.
+- `interface EngineGpuErrorCapture<T>` — Errors raised by the GPU commands that `captureEngineGpuErrors` issued, plus the callback's result.
 - `interface EngineOptions extends SurfaceOptions` — Options for `createEngine`.
 - `interface NullEngineOptions` — Options for `createNullEngine`.
 - `interface OverdrawCostMeasure` — Result of one overdraw-cost measurement.

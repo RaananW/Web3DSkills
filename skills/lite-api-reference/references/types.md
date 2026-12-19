@@ -1,6 +1,6 @@
 # @babylonjs/lite API: types
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Interfaces
 
@@ -11,6 +11,7 @@
 - `interface AudioSignal<T>` — Public read surface of a signal — consumers can only subscribe.
 - `interface CharacterCollisionEvent` — Collision event fired by `PhysicsCharacterController.onTriggerCollisionObservable` for every dynamic body the character pushes during a step.
 - `interface CharacterSurfaceInfo` — Surface information returned by `PhysicsCharacterController.checkSupport`.
+- `interface ComputeTimestamp` — One GPU timestamp written by a timestamp task.
 - `interface CsmRefitDecision` — Decision for one frame.
 - `interface CustomShaderTexture` — One extra texture bound after the atlas.
 - `interface DrawBinding` — A per-pass draw binding produced by `Renderable.bind(engine, target)`.
@@ -126,7 +127,7 @@
 - `type GlowEmissiveTextureSelector = (mesh: Mesh, material: Material) => Texture2D | null` — Returning null explicitly suppresses the material's emissive texture.
 - `type GlyphBounds = { readonly xMin: number; readonly yMin: number; readonly xMax: number; readonly yMax: number; }` — Axis-aligned glyph extents in font units, used to size the rendered quad and spatial curve bands.
 - `type GridVec3 = readonly [number, number, number]` — A 3-component color/vector expressed as a readonly tuple.
-- `type GsFragmentSlot = "GS_FRAGMENT_DEFINITIONS" | "GS_FRAGMENT_MAIN_BEGIN" | "GS_FRAGMENT_BEFORE_FRAGCOLOR" | "GS_FRAGMENT_MAIN_END"` — Names of the four WGSL slots a `GsShaderFragment` may inject into the Gaussian-splat fragment shader.
+- `type GsFragmentSlot = "GS_FRAGMENT_DEFINITIONS" | "GS_FRAGMENT_MAIN_BEGIN" | "GS_FRAGMENT_BEFORE_FRAGCOLOR" | "GS_FRAGMENT_MAIN_END"` — Names of the WGSL slots a `GsShaderFragment` may inject into the Gaussian-splat shaders.
 - `type ImageProcessingSource = Texture2D | RenderTarget | (() => Texture2D | RenderTarget | null | undefined)` — Source of the color image to post-process: a texture, a render target, or a getter returning one (resolved each record).
 - `type MaterialPluginPoint = "CUSTOM_FRAGMENT_DEFINITIONS" | "CUSTOM_FRAGMENT_MAIN_BEGIN" | "CUSTOM_FRAGMENT_UPDATE_ALPHA" | "CUSTOM_FRAGMENT_UPDATE_DIFFUSE" | "…` — BJS-compatible injection-point names accepted by `MaterialPlugin.getCustomCode`.
 - `type MeshLoDAssetState = "loading" | "ready" | "recovering" | "failed" | "disposed"`
