@@ -1,6 +1,6 @@
 # @babylonjs/lite API: physics
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Functions
 
@@ -21,9 +21,10 @@
 - `disposePhysics(world: PhysicsWorld): void` — Releases tracked constraints and all bodies, unregisters discovery, then releases the native world.
 - `disposePhysicsViewer(viewer: PhysicsViewer): void` — Disposes all physics debug meshes and unregisters the viewer update hook.
 - `enableHavokFloatingOrigin(world: PhysicsWorld, floatingOriginWorldRadius?: number): Promise<void>` — Opt a Havok world into multi-region floating-origin simulation (Large World Rendering).
+- `enableHavokParentedPhysics(world: PhysicsWorld): Promise<void>` — Enable Havok bodies on parented scene nodes and on raw-matrix nodes (`createSceneNodeFromMatrix`).
 - `enableHavokThinInstanceAdvancedPhysics(world: PhysicsWorld): void`
-- `enableHavokThinInstancePhysics(world: PhysicsWorld): Promise<void>` — Enable lazily loaded Havok rigid bodies for meshes with thin-instance matrices.
-- `enableHavokThinInstancePhysicsSync(world: PhysicsWorld): void` — Enable Havok rigid bodies for meshes with thin-instance matrices synchronously.
+- `enableHavokThinInstancePhysics(world: PhysicsWorld, options?: HavokThinInstancePhysicsOptions): Promise<void>` — Enable lazily loaded Havok rigid bodies for meshes with thin-instance matrices.
+- `enableHavokThinInstancePhysicsSync(world: PhysicsWorld, options?: HavokThinInstancePhysicsOptions): void` — Enable Havok rigid bodies for meshes with thin-instance matrices synchronously.
 - `getPhysicsBodies(world: PhysicsWorld): readonly PhysicsBody[]` — Bodies currently simulated by the world, in creation order.
 - `getPhysicsBodyAngularDamping(world: PhysicsWorld, body: PhysicsBody, instanceIndex?: number): number` — Read angular damping from a live body; instance 0 by default.
 - `getPhysicsBodyAngularVelocity(world: PhysicsWorld, body: PhysicsBody): Vec3` — Get a body's current angular velocity (rad/s).
@@ -114,6 +115,7 @@
 
 ## Interfaces
 
+- `interface HavokThinInstancePhysicsOptions` — Options for enabling Havok thin-instance rigid bodies.
 - `interface HeightFieldShapeOptions` — Options for `createHeightFieldShape`.
 - `interface PhysicsAggregate` — A body and its shape wired together, as produced by `createPhysicsAggregate`.
 - `interface PhysicsAggregateOptions` — Options for `createPhysicsAggregate`: mass, material (friction/restitution), and optional shape geometry overrides.

@@ -4,8 +4,8 @@ description: Build and query navigation in Babylon Lite with Recast or Navcat - 
 license: Apache-2.0
 metadata:
   engine: lite
-  babylon-lite: ">=1.43.0 <1.45.0"
-  last-verified: "2026-12-09"
+  babylon-lite: ">=1.43.0 <1.49.0"
+  last-verified: "2026-12-26"
 ---
 
 # Navigation with Recast and Navcat

@@ -4,9 +4,9 @@ description: Decide between Babylon Lite (@babylonjs/lite, WebGPU-only, tiny bun
 license: Apache-2.0
 metadata:
   engine: both
-  babylon-lite: ">=1.43.0 <1.45.0"
+  babylon-lite: ">=1.43.0 <1.49.0"
   babylonjs: ">=9.0.0 <10.0.0"
-  last-verified: "2026-12-09"
+  last-verified: "2026-12-26"
 ---
 
 # Choose Babylon Lite or Babylon.js
