@@ -1,13 +1,13 @@
 # @babylonjs/lite API: sprite
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Functions
 
 - `addBillboardSprite(system: BillboardSpriteSystem, init: BillboardSpriteInit): BillboardSpriteHandle` — Adds a billboard sprite to the system and returns a stable handle to it.
 - `addBillboardSpriteIndex(system: BillboardSpriteSystem, props: BillboardSpriteInit): number` — Appends a billboard sprite to the system and returns its instance index.
 - `addBillboardSystemToScene(scene: SceneContext, system: BillboardSpriteSystem): void` — Adds a billboard sprite system (camera-facing or axis-locked) to the scene so it is rendered each frame and pickable.
-- `addDepthHostedSpriteLayerToScene(scene: SceneContext, layer: Sprite2DLayer): void` — Adds a depth-hosted Sprite2D layer to the scene so it is drawn, depth-tested against scene geometry, once the scene builds.
+- `addDepthHostedSpriteLayerToScene(scene: SceneContext, layer: Sprite2DLayer): void` — Adds a depth-hosted Sprite2D layer to the scene so it is drawn, depth-tested against scene geometry.
 - `addSprite2D(layer: Sprite2DLayer, props: Sprite2DProps): Sprite2DHandle` — Adds a sprite to the layer and returns a stable handle to it.
 - `addSprite2DIndex(layer: Sprite2DLayer, props: Sprite2DProps): number` — Add one sprite.
 - `addSpriteAnimation(manager: SpriteAnimationManager, animation: SpriteFrameAnimation): void` — Add an animation to a manager, transferring ownership if it already belongs to another manager.

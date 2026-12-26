@@ -4,8 +4,8 @@ description: Port Shadertoy-style GLSL fragment shaders (mainImage, fragCoord, i
 license: Apache-2.0
 metadata:
   engine: lite
-  babylon-lite: ">=1.43.0 <1.45.0"
-  last-verified: "2026-12-09"
+  babylon-lite: ">=1.43.0 <1.49.0"
+  last-verified: "2026-12-26"
 ---
 
 # Port a Shadertoy shader to Babylon Lite
