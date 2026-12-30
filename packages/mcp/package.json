@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@babylonjs/lite": "1.44.0",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@webgpu/types": "^0.1.74",
     "semver": "^7.8.6",
     "typescript": "~6.0.3",
