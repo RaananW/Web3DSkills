@@ -1,10 +1,10 @@
 # @babylonjs/lite API: text
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Functions
 
-- `addTextRenderableToScene(scene: SceneContext, renderable: TextRenderable): void` — Adds a `TextRenderable` to the scene so it is drawn once the scene builds.
+- `addTextRenderableToScene(scene: SceneContext, renderable: TextRenderable): void` — Adds a `TextRenderable` to the scene.
 - `addTextRendererLayer(tr: TextRenderer, layer: TextLayer): void` — Add a text layer to an existing renderer if it is not already present.
 - `createDefaultTextData(font: Font, fontSizePx: number, text: string, textColor?: readonly [number, number, number, number], options?: TextLayoutOptions): DefaultTextData` — Shape `text` with the default layout, extract glyph curves, and bundle into a `DefaultTextData`.
 - `createFontFromBuffer(data: ArrayBuffer): Font` — Build a `Font` from an in-memory TTF/OTF buffer.
@@ -24,6 +24,7 @@
 - `loadFont(url: string): Promise<Font>` — Load a TTF or OTF font from a URL.
 - `loadFontWeightOffset(): Promise<typeof setFontWeightOffset>` — Load the synthetic font-weight setter without dynamically importing the package barrel.
 - `onSceneTextRenderablesChanged(scene: SceneContext, listener: SceneRenderableChangeListener<TextRenderable>): () => void` — Subscribes to the scene's text-renderable membership changes.
+- `prepareTextPipeline(surface: SurfaceContext): Promise<void>` — Compile the text pipeline a `TextRenderer` drawing to `surface` uses, ahead of its first draw and without blocking.
 - `registerTextRenderer(tr: TextRenderer): void` — Register a text renderer with its surface so the engine updates and records it each frame.
 - `removeTextRenderableFromScene(scene: SceneContext, renderable: TextRenderable): boolean` — Removes a `TextRenderable` from the scene.
 - `removeTextRendererLayer(tr: TextRenderer, layer: TextLayer): boolean` — Remove a text layer and release its per-layer GPU buffers.

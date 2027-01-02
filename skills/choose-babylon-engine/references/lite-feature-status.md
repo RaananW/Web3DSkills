@@ -1,8 +1,8 @@
 # Babylon Lite feature status
 
-<!-- Generated from @babylonjs/lite@1.44.0 and config/feature-probes.json by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 and config/feature-probes.json by tools/gen-api-index.ts. Do not edit. -->
 
-Checked against the public exports of `@babylonjs/lite@1.44.0`. "Available" means the listed export exists; read its signature in the `lite-api-reference` skill before relying on it. "No Lite API found" means none of the probed export names exist in this version, so search the installed package before concluding the feature is missing.
+Checked against the public exports of `@babylonjs/lite@1.48.0`. "Available" means the listed export exists; read its signature in the `lite-api-reference` skill before relying on it. "No Lite API found" means none of the probed export names exist in this version, so search the installed package before concluding the feature is missing.
 
 | Feature | Lite status | Lite exports | Babylon.js equivalent |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Checked against the public exports of `@babylonjs/lite@1.44.0`. "Available" mean
 | GPU culling of thin instances | Available | `enableThinInstanceGpuCulling` | CPU culling only |
 | Classic InstancedMesh API | Not planned (by design) | — | `mesh.createInstance()`; in Lite use thin instances |
 | Directional and spot light shadows | Available | `createPcfDirectionalShadowGenerator`, `createCsmDirectionalShadowGenerator`, `createPcfSpotlightShadowGenerator` | `ShadowGenerator`, `CascadedShadowGenerator` |
-| Point light shadows | No Lite API found | — | `ShadowGenerator` with a `PointLight` |
+| Point light shadows | Available | `createPcfPointLightShadowGenerator` | `ShadowGenerator` with a `PointLight` |
 | Rectangular area lights | Available | `createRectAreaLight` | `RectAreaLight` |
 | Post-processing (bloom, depth of field, TAA) | Available | `createBloomPostProcessTask`, `createDepthOfFieldPostProcessTask`, `createTaaPostProcessTask` | `DefaultRenderingPipeline` |
 | Glow | Available | `createGlowPostProcessTask` | `GlowLayer` |

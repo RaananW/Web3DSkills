@@ -1,6 +1,6 @@
 # @babylonjs/lite API: shadow
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Functions
 
@@ -8,6 +8,7 @@
 - `createCsmRefitGate<M extends CsmRefitCaster>(options: CsmRefitGateOptions): CsmRefitGate<M>` — Create a refit gate.
 - `createEsmDirectionalShadowGenerator(engine: EngineContext, _light: DirectionalLight, cfg?: EsmDirectionalShadowGeneratorConfig): ShadowGenerator` — Creates an exponential shadow map (ESM) shadow generator for a directional light, including the depth, blur, and final ESM textures plus the per-frame render task hooks.
 - `createPcfDirectionalShadowGenerator(engine: EngineContext, _light: DirectionalLight, cfg?: PcfDirectionalShadowGeneratorConfig): ShadowGenerator` — Creates a PCF (percentage-closer filtering) shadow generator for a directional light, using an orthographic projection auto-fit to the caster meshes' world AABBs.
+- `createPcfPointLightShadowGenerator(engine: EngineContext, light: PointLight, cfg?: PcfPointLightShadowGeneratorConfig): ShadowGenerator` — Creates a PCF (percentage-closer filtering) shadow generator for a point light: omnidirectional shadows rendered into six cube faces and filtered with one tap, PCF3 or the PCF5 kernel of the spot-light generator (`filte…
 - `createPcfSpotlightShadowGenerator(engine: EngineContext, _light: SpotLight, cfg?: PcfSpotlightShadowGeneratorConfig): ShadowGenerator` — Creates a PCF (percentage-closer filtering) shadow generator for a spot light, using a perspective projection derived from the light's cone angle.
 - `enableCsmStaticCache(engine: EngineContext, sg: ShadowGenerator, options: CsmStaticCacheOptions): Promise<void>` — Enables the opt-in static/dynamic caster cache for a CSM generator.
 - `enableMorphTargetShadows(generator: ShadowGenerator): void` — Enable live morph-target bounds for one shadow generator.
@@ -29,6 +30,7 @@
 - `interface DirectionalLight extends LightBase`
 - `interface EsmDirectionalShadowGeneratorConfig` — Configuration for a directional-light ESM shadow generator: map size, depth scale, blur kernel, darkness, and ortho projection bounds.
 - `interface PcfDirectionalShadowGeneratorConfig` — Configuration for a directional-light PCF shadow generator: map size, depth bias, darkness, and ortho projection bounds.
+- `interface PcfPointLightShadowGeneratorConfig` — Configuration for a point-light PCF shadow generator: per-face map size, depth bias, darkness, and projection near/far planes.
 - `interface PcfSpotlightShadowGeneratorConfig` — Configuration for a spot-light PCF shadow generator: map size, depth bias, darkness, and projection near/far planes.
 - `interface ShadowGenerator` — Runtime state for a light's shadow generator: shadow technique, map textures, light matrix, and per-frame task hooks.
 
