@@ -1,6 +1,6 @@
 # @babylonjs/lite API: scene
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Functions
 
@@ -9,6 +9,7 @@
 - `createDefaultCamera(scene: SceneContext): ArcRotateCamera` — Create an ArcRotateCamera framed to fit all loaded meshes, assign it to scene.
 - `createOverlayScene(baseScene: SceneContext, options: OverlaySceneOptions): SceneContext` — Create a scene that composites over `baseScene` on the base scene's surface.
 - `createSceneContext(surface: SurfaceContext, options?: SceneContextOptions): SceneContext` — Create an empty scene context bound to the given `surface`.
+- `createSceneNodeFromMatrix(name: string, matrix: Mat4, translation?: Vec3, rotation?: Quat, scale?: Vec3): SceneNode`
 - `createTransformNode(name: string, px?: number, py?: number, pz?: number, qx?: number, qy?: number, qz?: number, qw?: number, sx?: number, sy?: number, sz?: number): TransformNode` — Create a TransformNode (SceneNode) with TRS values and lazy world matrix.
 - `disposeScene(scene: SceneContext): void` — Release all GPU resources owned by this scene.
 - `getFrameGraph(scene: SceneContext): FrameGraph` — Get the scene's frame graph.
@@ -33,7 +34,7 @@
 - `setSceneImageProcessing(scene: SceneContext, update: ImageProcessingUpdate): Promise<void>` — Update a scene's image-processing configuration after registration, rebuilding the pipelines that bake image-processing state into their shaders only when necessary.
 - `setSubtreeVisible(node: SceneNode, v: boolean): void` — Set `visible` on `node` and all descendants (via `node.children`). glTF KHR_node_visibility specifies that children inherit their parent's invisibility — we materialize this at set-time so the render hot-path only has t…
 - `unregisterScene(scene: SceneContext): void` — Remove a previously-registered scene.
-- `whenSceneBuildsComplete(scene: SceneContext): Promise<void>` — Resolves once the meshes added to the scene, or given a new material, after `registerScene()` have been built.
+- `whenSceneBuildsComplete(scene: SceneContext): Promise<void>` — Resolves once the meshes added to the scene, or given a new material, after `registerScene()` have been built, together with the billboards, depth-hosted sprite layers, text and particle systems added after it.
 
 ## Interfaces
 

@@ -1,6 +1,6 @@
 # @babylonjs/lite API: math
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Functions
 
@@ -10,6 +10,7 @@
 - `addVec3InPlace(target: Vec3, b: Vec3): Vec3` — Add `b` into `target`.
 - `addVec3ToRef(a: Vec3, b: Vec3, out: Vec3): Vec3` — Add two vectors into `out`.
 - `composeMat4(tx: number, ty: number, tz: number, qx: number, qy: number, qz: number, qw: number, sx: number, sy: number, sz: number): Mat4` — Compose TRS (translation * rotation * scale) into a single Mat4.
+- `composeMat4IntoBuffer(dst: Float32Array | Float64Array, off: number, tx: number, ty: number, tz: number, qx: number, qy: number, qz: number, qw: number, sx: number, sy: number, sz: number): void` — Compose translation * rotation (unit quaternion) * scale into `dst[off..off+16]` without allocating.
 - `computeAabb(positions: Float32Array, world?: Mat4): Aabb` — Compute an AABB by folding XYZ min/max over a positions buffer.
 - `createIdentityMat4(): Mat4` — Create a new identity Mat4.
 - `createLookAtMat4LH(eye: Vec3, target: Vec3, up: Vec3): Mat4` — Left-handed look-at matrix matching Babylon.js `Matrix.LookAtLHToRef`.
@@ -40,6 +41,7 @@
 - `linearToSrgbByte(v: number): number` — Convert linear [0,1] to sRGB [0,255] using the IEC 61966-2-1 transfer curve.
 - `maximizeMat4InPlace<T extends Mat4 | Float32Array | Float64Array>(target: T, other: ArrayLike<number>): T` — Replaces every element of `target` with the larger value from `target` and `other`.
 - `multiplyMat4(a: Mat4, b: Mat4): Mat4` — Multiply two Mat4: out = a * b (column-major).
+- `multiplyMat4IntoBuffer(dst: Float32Array | Float64Array, d: number, a: Mat4 | Float32Array | Float64Array, i: number, b: Mat4 | Float32Array | Float64Array, j: number): void` — Multiply `a[i..i+16] * b[j..j+16]` (column-major, same order as `multiplyMat4(a, b)`) into `dst[d..d+16]` without allocating.
 - `multiplyPolarToRef<T extends PolarCoordinates>(left: PolarCoordinates, right: PolarCoordinates, result: T): T` — Multiplies two polar-coordinate values component-wise.
 - `multiplySphericalToRef<T extends SphericalCoordinates>(left: SphericalCoordinates, right: SphericalCoordinates, result: T): T` — Multiplies two spherical-coordinate values component-wise.
 - `negateVec3(v: Vec3): Vec3` — Negate every vector component.
@@ -76,7 +78,11 @@
 - `subtractVec3InPlace(target: Vec3, b: Vec3): Vec3` — Subtract `b` from `target`.
 - `subtractVec3ToRef(a: Vec3, b: Vec3, out: Vec3): Vec3` — Subtract vector `b` from vector `a` into `out`.
 - `temperatureTintToXyz(temperatureKelvin: number, tint: number): Vec3Tuple_2`
+- `transformCoordinatesToRef(x: number, y: number, z: number, m: Mat4 | Float32Array | Float64Array, out: Vec3): void` — Transform the point `(x, y, z)` by the column-major 4x4 matrix `m` (including the perspective divide), writing the world-space result into `out`.
+- `transformNormalToRef(x: number, y: number, z: number, m: Mat4 | Float32Array | Float64Array, out: Vec3): void` — Transform the direction `(x, y, z)` by the upper 3x3 (rotation/scale, no translation) of the column-major matrix `m`, writing the result into `out`.
+- `tryInvertMat4ToRef(input: Mat4 | Float32Array | Float64Array, result: Float32Array | Float64Array): boolean` — Write the inverse of `input` into `result` without allocating, and return whether it succeeded.
 - `vec3(x: number, y: number, z: number): Vec3` — Create a plain `{ x, y, z }` vector object.
+- `writeLookAtMat4LHIntoBuffer(out: Float32Array | Float64Array, eye: Vec3, target: Vec3, up: Vec3): void` — Write an LH look-at view matrix into `out` without allocating.
 - `writeMat4FromLookDirectionLHIntoBuffer<T extends Float32Array | Float64Array>(out: T, forward: Vec3, up: Vec3): T` — Write an orientation matrix that maps local +Z to `forward` and local +Y to `up`.
 - `writeMat4FromLookDirectionRHIntoBuffer<T extends Float32Array | Float64Array>(out: T, forward: Vec3, up: Vec3): T` — Write an orientation matrix that maps local -Z to `forward` and local +Y to `up`.
 - `writeMat4FromQuatIntoBuffer<T extends Float32Array | Float64Array>(out: T, qx: number, qy: number, qz: number, qw: number): T` — Write a rotation matrix from a quaternion into an existing matrix buffer.

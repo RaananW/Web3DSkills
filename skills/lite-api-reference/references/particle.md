@@ -1,6 +1,6 @@
 # @babylonjs/lite API: particle
 
-<!-- Generated from @babylonjs/lite@1.44.0 by tools/gen-api-index.ts. Do not edit. -->
+<!-- Generated from @babylonjs/lite@1.48.0 by tools/gen-api-index.ts. Do not edit. -->
 
 ## Functions
 
@@ -11,7 +11,7 @@
 - `buildNodeParticleSetWithFlowMaps(engine: EngineContext, scene: SceneContext, graph: ParticleGraph, options?: BuildNodeParticleOptions): Promise<NodeParticleSet>` — **Deprecated.** Build an NPE set with `UpdateFlowMapBlock` support.
 - `buildNodeParticleSetWithNoiseTextures(engine: EngineContext, scene: SceneContext, graph: ParticleGraph, options?: BuildNodeParticleOptions): Promise<NodeParticleSet>` — **Deprecated.** Build an NPE set with `UpdateNoiseBlock` support.
 - `buildNodeParticleSetWithTextureUpdates(engine: EngineContext, scene: SceneContext, graph: ParticleGraph, options?: BuildNodeParticleOptions): Promise<NodeParticleSet>` — **Deprecated.** Build an NPE set with both flow-map and noise-texture updates.
-- `createParticleBillboard(system: ParticleSystem): FacingBillboardSpriteSystem` — Convert a particle system into its generic camera-facing billboard rendering representation.
+- `createParticleBillboard(system: ParticleSystem): FacingBillboardSpriteSystem` — Convert a particle system into its camera-facing billboard rendering representation, drawn with the system's Babylon.js render settings (billboard mode, translation pivot, texture mask).
 - `createParticleSprite2DBridge(system: ParticleSystem, options?: ParticleSprite2DBridgeOptions): ParticleSprite2DBridge` — Create a pure-2D render bridge for `system`.
 - `createParticleSprite2DBridgeWithBlendModes(system: ParticleSystem, options?: ParticleSprite2DBridgeOptions): ParticleSprite2DBlendModesBridge` — Create an exact-blend pure-2D bridge for one particle system.
 - `disposeNodeParticleSet2DBinding(binding: NodeParticleSet2DBinding): void` — Detach a renderer binding.
